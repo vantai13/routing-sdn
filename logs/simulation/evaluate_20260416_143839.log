@@ -1,0 +1,127 @@
+
+=================================================================
+  EVALUATION — So sánh DQN vs OSPF (B1) vs ECMP (B2)
+  Config: config/default.yaml
+  Log   : logs/simulation/evaluate_20260416_143839.log
+=================================================================
+
+Evaluating scenario: 'bottleneck_E' (200 episodes)...
+  ✓ Loaded: saved_models/bottleneck_E_final.pth
+  Using eval scenario: 'bottleneck_E_eval' (deterministic)
+
+=================================================================
+  Kết quả so sánh — Scenario: bottleneck_E
+=================================================================
+  Metric                           DQN       OSPF       ECMP
+  ---------------------------------------------------------
+  Avg total delay (ms)          13.306     37.625     26.543 ✓
+  Std delay (ms)                 0.664      2.895     12.815 ✓
+  Min delay (ms)                11.412     19.303     11.508 ✓
+  Max delay (ms)                14.946     49.875     49.875 ✓
+  Avg throughput (Mbps)          4.236      0.481      2.145 ✓
+  Avg packet loss (%)            0.000     22.018     12.232 ✓
+  Success rate (%)               100.0      100.0      100.0 ✓
+
+  Path hay chọn nhất:
+  DQN  : SRC → E3 → C3 → A2 → DST
+  OSPF : SRC → E1 → C1 → A1 → DST
+  ECMP : SRC → E1 → C1 → A1 → DST
+
+  [Delay] DQN vs OSPF: +64.6%  (tốt hơn)
+  [Delay] DQN vs ECMP: +49.9%  (tốt hơn)
+  [T-Put] DQN vs OSPF: +781.6%  (tốt hơn)
+=================================================================
+  [Log] Episodes → logs/simulation/bottleneck_E_20260416_143839_episodes.csv
+  [Log] Summary  → logs/simulation/bottleneck_E_20260416_143839_summary.json
+
+Evaluating scenario: 'congestion_top' (200 episodes)...
+  ✓ Loaded: saved_models/congestion_top_final.pth
+  Using eval scenario: 'congestion_top_eval' (deterministic)
+
+=================================================================
+  Kết quả so sánh — Scenario: congestion_top
+=================================================================
+  Metric                           DQN       OSPF       ECMP
+  ---------------------------------------------------------
+  Avg total delay (ms)          13.958     34.524     35.342 ✓
+  Std delay (ms)                 4.283      3.631      3.283
+  Min delay (ms)                11.202     17.527     21.668 ✓
+  Max delay (ms)                44.448     47.233     47.233 ✓
+  Avg throughput (Mbps)          4.129      0.715      0.717 ✓
+  Avg packet loss (%)            0.272     11.153     10.453 ✓
+  Success rate (%)               100.0      100.0      100.0 ✓
+
+  Path hay chọn nhất:
+  DQN  : SRC → E3 → C3 → A2 → DST
+  OSPF : SRC → E1 → C1 → A1 → DST
+  ECMP : SRC → E1 → C1 → A1 → DST
+
+  [Delay] DQN vs OSPF: +59.6%  (tốt hơn)
+  [Delay] DQN vs ECMP: +60.5%  (tốt hơn)
+  [T-Put] DQN vs OSPF: +477.1%  (tốt hơn)
+=================================================================
+  [Log] Episodes → logs/simulation/congestion_top_20260416_143839_episodes.csv
+  [Log] Summary  → logs/simulation/congestion_top_20260416_143839_summary.json
+
+Evaluating scenario: 'link_failure_EC' (200 episodes)...
+  ✓ Loaded: saved_models/link_failure_EC_final.pth
+  Using eval scenario: 'link_failure_EC_eval' (deterministic)
+
+=================================================================
+  Kết quả so sánh — Scenario: link_failure_EC
+=================================================================
+  Metric                           DQN       OSPF       ECMP
+  ---------------------------------------------------------
+  Avg total delay (ms)          12.708     38.847     27.015 ✓
+  Std delay (ms)                 0.610      1.977     13.168 ✓
+  Min delay (ms)                11.202     35.065     11.508 ✓
+  Max delay (ms)                17.132     49.875     49.875 ✓
+  Avg throughput (Mbps)          4.238      0.000      1.889 ✓
+  Avg packet loss (%)            0.000    100.000     55.000 ✓
+  Success rate (%)               100.0      100.0      100.0 ✓
+
+  Path hay chọn nhất:
+  DQN  : SRC → E2 → C2 → A2 → DST
+  OSPF : SRC → E1 → C1 → A1 → DST
+  ECMP : SRC → E1 → C1 → A1 → DST
+
+  [Delay] DQN vs OSPF: +67.3%  (tốt hơn)
+  [Delay] DQN vs ECMP: +53.0%  (tốt hơn)
+=================================================================
+  [Log] Episodes → logs/simulation/link_failure_EC_20260416_143839_episodes.csv
+  [Log] Summary  → logs/simulation/link_failure_EC_20260416_143839_summary.json
+
+Evaluating scenario: 'high_load' (200 episodes)...
+  ✓ Loaded: saved_models/high_load_final.pth
+  Using eval scenario: 'high_load_eval' (deterministic)
+
+=================================================================
+  Kết quả so sánh — Scenario: high_load
+=================================================================
+  Metric                           DQN       OSPF       ECMP
+  ---------------------------------------------------------
+  Avg total delay (ms)          21.687     28.073     26.391 ✓
+  Std delay (ms)                 1.505      3.557      3.501 ✓
+  Min delay (ms)                16.567     19.812     20.418 ✓
+  Max delay (ms)                31.157     41.049     40.798 ✓
+  Avg throughput (Mbps)          2.594      1.276      1.446 ✓
+  Avg packet loss (%)            0.000      1.780      1.261 ✓
+  Success rate (%)               100.0      100.0      100.0 ✓
+
+  Path hay chọn nhất:
+  DQN  : SRC → E3 → C3 → A2 → DST
+  OSPF : SRC → E1 → C1 → A1 → DST
+  ECMP : SRC → E1 → C1 → A1 → DST
+
+  [Delay] DQN vs OSPF: +22.7%  (tốt hơn)
+  [Delay] DQN vs ECMP: +17.8%  (tốt hơn)
+  [T-Put] DQN vs OSPF: +103.2%  (tốt hơn)
+=================================================================
+  [Log] Episodes → logs/simulation/high_load_20260416_143839_episodes.csv
+  [Log] Summary  → logs/simulation/high_load_20260416_143839_summary.json
+
+Vẽ biểu đồ từ 4 scenarios...
+
+✅ Evaluation hoàn thành!
+   Logs    → logs/simulation/
+   Đồ thị → results/simulation/

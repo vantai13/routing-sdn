@@ -1,0 +1,699 @@
+====================================================================
+  MININET EVALUATION — Fixed (v7)
+  Timestamp  : 20260416_105843
+  Scenarios  : ['bottleneck_E', 'congestion_top', 'link_failure_EC', 'high_load']
+  Episodes   : 30
+  Throughput : YES
+  Loss       : YES
+  iperf3 dur : 10s
+  Log        : /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_run_20260416_105843.log
+====================================================================
+  Bugs fixed in this version:
+    BUG1 : ScenarioInjector restore() destroying TCLink delays
+    BUG2 : _start_background_iperf killing congestion streams
+    BUG3 : _stop_background_iperf_safe nested function scope
+    FIX7A: Throughput retry + iperf2 fallback
+    FIX7B: Packet loss measurement added
+    FIX7C: Diagnostic before cleanup
+    FIX7D: iperf3 duration 5s→3s
+====================================================================
+
+[Ready] Mininet + Ryu connected.
+
+====================================================================
+  Scenario: KC1: Edge Bottleneck
+====================================================================
+  [Netem] Injected 3 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: bottleneck_E
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 41571 connected with 10.0.1.3 port 5010
+53764
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 53754
+
+  [Setup] Installing background flow: SRC → E2 → C2 → A2 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 8.27ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 14.76ms
+    E1→C2: 11.84ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.95
+  [Congestion] Congested links: ['E1→C1']
+    🔴 E1→C1: 0.95
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟡 SRC→E1: 0.67
+    🟢 SRC→E2: 0.00
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 9.38ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 16.83ms
+    E1→C2: 13.22ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.45ms |     6.6M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.20ms |     0.4M |   0.0%
+     2 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.50ms |     6.5M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.45ms |     0.4M |   0.0%
+     3 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.30ms |     2.8M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.15ms |     0.3M |   0.0%
+     4 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.45ms |     6.6M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.30ms |     0.4M |   0.0%
+     5 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.50ms |     6.6M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     0.3M |   5.0%
+     6 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.30ms |     2.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.30ms |     0.4M |   5.0%
+     7 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.40ms |     2.0M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     0.4M |   5.0%
+     8 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.30ms |     6.5M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.70ms |     0.5M |   0.0%
+     9 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.25ms |     2.0M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.35ms |     0.5M |   0.0%
+    10 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.45ms |     5.7M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.10ms |     0.3M |   5.0%
+    11 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.35ms |     2.0M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.48ms |     0.4M |   0.0%
+    12 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.45ms |     6.6M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.30ms |     0.4M |  10.0%
+    13 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.35ms |     2.0M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.95ms |     0.7M |   0.0%
+    14 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.50ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     3.8M |  10.0%
+    15 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.35ms |     3.9M |   5.0%
+    16 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     6.6M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.50ms |     4.0M |   0.0%
+    17 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.60ms |     6.6M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     4.2M |   0.0%
+    18 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.55ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.60ms |     4.4M |   0.0%
+    19 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.10ms |     5.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.80ms |     4.0M |  15.0%
+    20 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     6.4M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.75ms |     3.5M |   0.0%
+    21 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     6.6M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.60ms |     3.3M |   0.0%
+    22 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.55ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.65ms |     4.6M |   5.0%
+    23 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.50ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.40ms |     3.1M |   0.0%
+    24 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.55ms |     6.6M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.65ms |     3.6M |   0.0%
+    25 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.45ms |     6.6M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.75ms |     3.6M |   0.0%
+    26 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.40ms |     4.2M |   0.0%
+    27 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.50ms |     5.7M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  17.00ms |     3.2M |   0.0%
+    28 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.80ms |     6.6M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.70ms |     3.0M |   0.0%
+    29 | DQN    | SRC → E2 → C3 → A2 → DST                     |  11.60ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.45ms |     3.2M |   0.0%
+    30 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.45ms |     5.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.90ms |     3.6M |   0.0%
+
+  [Diagnostic] Congestion quality for bottleneck_E:
+    Max util: 0.36
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC1: Edge Bottleneck
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      10.357       16.499
+  Std dev (ms)                          0.743        0.238
+  Median (ms)                          10.450       16.525
+  Min (ms)                              9.450       15.950
+  Max (ms)                             11.600       17.000
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +37.2%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%        2.20%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.39M        2.29M
+  Throughput DQN vs OSPF: +135.9%  (✓ higher)
+
+  DQN top paths:
+     11× | SRC → E2 → C2 → A2 → DST
+      8× | SRC → E2 → C2 → A1 → DST
+      6× | SRC → E2 → C3 → A3 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_bottleneck_E_20260416_105843_episodes.csv
+  [Log] JSON → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_bottleneck_E_20260416_105843_summary.json
+
+====================================================================
+  Scenario: KC2: Multi-path Congestion
+====================================================================
+  [Netem] Injected 4 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: congestion_top
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 46938 connected with 10.0.1.3 port 5010
+107734
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.0M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 47217 connected with 10.0.1.3 port 5011
+107854
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 5.0M UDP port 5011 via h_cg2 → E2 → C2 → C4 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 107729
+    [Verify] ✓ h_cg2 iperf PID: 107849
+
+  [Setup] Installing background flow: SRC → E3 → C4 → A3 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 8.27ms
+    SRC→E2: 10.34ms
+    SRC→E3: 3.00ms
+    E1→C1: 12.41ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 12.41ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.73
+  [Congestion] Congested links: []
+    🟡 E1→C1: 0.73
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟡 E2→C2: 0.64
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟢 SRC→E1: 0.51
+    🟢 SRC→E2: 0.45
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 9.38ms
+    SRC→E2: 11.72ms
+    SRC→E3: 3.00ms
+    E1→C1: 14.07ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 14.07ms
+     1 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.85ms |     2.8M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.85ms |     0.9M |   0.0%
+     2 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.75ms |     6.6M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.95ms |     0.9M |   0.0%
+     3 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.75ms |     6.6M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     0.8M |   0.0%
+     4 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.00ms |     6.6M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.00ms |     0.9M |   0.0%
+     5 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.95ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.85ms |     1.2M |   0.0%
+     6 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.00ms |     5.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.85ms |     1.5M |   0.0%
+     7 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.90ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.60ms |     1.3M |   0.0%
+     8 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.00ms |     5.7M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.05ms |     0.7M |   5.0%
+     9 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.05ms |     6.7M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     0.9M |   0.0%
+    10 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.75ms |     6.7M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     0.8M |   0.0%
+    11 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.90ms |     6.6M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     0.8M |   5.0%
+    12 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.05ms |     6.7M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.75ms |     1.2M |   0.0%
+    13 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.10ms |     5.7M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.65ms |     0.6M |   5.0%
+    14 | DQN    | SRC → E3 → C3 → A3 → DST                     |  10.80ms |     2.1M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     5.5M |   0.0%
+    15 | DQN    | SRC → E2 → C3 → A2 → DST                     |  11.30ms |     6.4M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.80ms |     5.6M |   0.0%
+    16 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.35ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.30ms |     5.6M |   0.0%
+    17 | DQN    | SRC → E2 → C2 → A2 → DST                     |  16.45ms |     5.3M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.40ms |     5.1M |  10.0%
+    18 | DQN    | SRC → E2 → C2 → A2 → DST                     |  16.35ms |     4.9M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.85ms |     6.2M |   5.0%
+    19 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.95ms |     5.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.15ms |     5.7M |   0.0%
+    20 | DQN    | SRC → E2 → C2 → A2 → DST                     |  15.80ms |     5.1M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     4.9M |   5.0%
+    21 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.55ms |     6.4M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     5.5M |   0.0%
+    22 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.55ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.47ms |     5.8M |   0.0%
+    23 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.60ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.05ms |     5.9M |   5.0%
+    24 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.40ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.55ms |     5.5M |   0.0%
+    25 | DQN    | SRC → E2 → C2 → A2 → DST                     |  15.75ms |     5.9M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.05ms |     6.6M |   5.0%
+    26 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.10ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.65ms |     5.4M |   5.0%
+    27 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.45ms |     6.3M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.45ms |     5.0M |   0.0%
+    28 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.65ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.45ms |     4.7M |   0.0%
+    29 | DQN    | SRC → E2 → C2 → A2 → DST                     |  16.15ms |     5.1M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.00ms |     5.8M |   0.0%
+    30 | DQN    | SRC → E2 → C2 → A2 → DST                     |  16.65ms |     4.6M |   5.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     4.9M |   0.0%
+
+  [Diagnostic] Congestion quality for congestion_top:
+    Max util: 0.56
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC2: Multi-path Congestion
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      11.463       15.154
+  Std dev (ms)                          2.439        0.458
+  Median (ms)                          10.425       14.975
+  Min (ms)                              9.750       14.600
+  Max (ms)                             16.650       16.400
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +24.4%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.20%        1.70%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.67M        3.54M
+  Throughput DQN vs OSPF: +60.3%  (✓ higher)
+
+  DQN top paths:
+     12× | SRC → E3 → C3 → A2 → DST
+     10× | SRC → E2 → C3 → A2 → DST
+      6× | SRC → E2 → C2 → A2 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_congestion_top_20260416_105843_episodes.csv
+  [Log] JSON → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_congestion_top_20260416_105843_summary.json
+
+====================================================================
+  Scenario: KC3: Edge-Core Link Failure
+====================================================================
+  [Netem] Injected 2 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: link_failure_EC
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 56246 connected with 10.0.1.3 port 5010
+161103
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 161098
+
+  [Setup] Installing background flow: SRC → E2 → C2 → A2 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 5.99ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 34.36ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.70
+  [Congestion] Congested links: []
+    🟡 E1→C1: 0.70
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟢 SRC→E1: 0.49
+    🟢 SRC→E2: 0.00
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 6.44ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 39.89ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.50ms |     6.5M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.95ms |     0.3M |  25.0%
+     2 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.50ms |     5.7M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.65ms |     0.4M |  15.0%
+     3 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.70ms |     5.7M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.55ms |     0.5M |  10.0%
+     4 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.60ms |     5.7M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.85ms |     0.3M |  20.0%
+     5 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.45ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.65ms |     0.5M |   0.0%
+     6 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.40ms |     5.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.70ms |     0.5M |  15.0%
+     7 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.40ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.52ms |     0.4M |  15.0%
+     8 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.45ms |     5.7M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.15ms |     0.5M |  15.0%
+     9 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.50ms |     5.7M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.15ms |     0.4M |  15.0%
+    10 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.30ms |     2.0M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.25ms |     0.5M |  20.0%
+    11 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.25ms |     2.0M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.15ms |     0.5M |  25.0%
+    12 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.45ms |     5.7M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.93ms |     0.5M |  15.0%
+    13 | DQN    | SRC → E2 → C3 → A3 → DST                     |  11.35ms |     1.9M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.90ms |     0.5M |  20.0%
+    14 | DQN    | SRC → E2 → C3 → A2 → DST                     |  10.55ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.75ms |     0.4M |  10.0%
+    15 | DQN    | SRC → E3 → C4 → A3 → DST                     |  11.25ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.40ms |     0.4M |  15.0%
+    16 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.65ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.15ms |     0.4M |  15.0%
+    17 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.60ms |     6.4M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  31.05ms |     0.5M |  10.0%
+    18 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.50ms |     6.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.05ms |     0.4M |  10.0%
+    19 | DQN    | SRC → E3 → C3 → A3 → DST                     |  10.95ms |     6.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.65ms |     0.5M |  15.0%
+    20 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.45ms |     5.7M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.75ms |     0.5M |  20.0%
+    21 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.10ms |     5.7M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.35ms |     0.5M |  20.0%
+    22 | DQN    | SRC → E3 → C3 → A3 → DST                     |  12.20ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.75ms |     0.5M |  15.0%
+    23 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.15ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.55ms |     0.7M |  20.0%
+    24 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.70ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.40ms |     0.4M |   5.0%
+    25 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.80ms |     5.7M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.80ms |     0.3M |  25.0%
+    26 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.65ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.30ms |     0.4M |   0.0%
+    27 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.20ms |     5.7M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.75ms |     0.4M |  15.0%
+    28 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.10ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.95ms |     0.5M |  15.0%
+    29 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.25ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.15ms |     0.3M |  20.0%
+    30 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.70ms |     6.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.00ms |     0.6M |  15.0%
+
+  [Diagnostic] Congestion quality for link_failure_EC:
+    Max util: 0.04
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC3: Edge-Core Link Failure
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      10.988       29.640
+  Std dev (ms)                          0.576        0.752
+  Median (ms)                          11.100       29.775
+  Min (ms)                              9.450       28.150
+  Max (ms)                             12.200       31.050
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +62.9%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%       15.20%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.49M        0.44M
+  Throughput DQN vs OSPF: +1142.1%  (✓ higher)
+
+  DQN top paths:
+     13× | SRC → E3 → C3 → A3 → DST
+      8× | SRC → E2 → C3 → A2 → DST
+      3× | SRC → E2 → C3 → A3 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_link_failure_EC_20260416_105843_episodes.csv
+  [Log] JSON → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_link_failure_EC_20260416_105843_summary.json
+
+====================================================================
+  Scenario: KC4: High Load
+====================================================================
+  [Netem] Injected 4 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: high_load
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 51571 connected with 10.0.1.3 port 5010
+215978
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 4.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 6 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 48372 connected with 10.0.1.3 port 5011
+216088
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 4.5M UDP port 5011 via h_cg2 → E2 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 215962
+    [Verify] ✓ h_cg2 iperf PID: 216073
+
+  [Setup] Installing background flow: SRC → E3 → C4 → A3 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 2M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 7.33ms
+    SRC→E2: 9.22ms
+    SRC→E3: 3.00ms
+    E1→C1: 9.27ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.60
+  [Congestion] Congested links: []
+    🟢 E1→C1: 0.60
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🟢 E2→C3: 0.59
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟢 SRC→E1: 0.42
+    🟢 SRC→E2: 0.41
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 8.34ms
+    SRC→E2: 10.33ms
+    SRC→E3: 3.00ms
+    E1→C1: 10.38ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.95ms |     5.7M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.70ms |     2.3M |   0.0%
+     2 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.45ms |     0.1M |  55.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.75ms |     1.9M |   0.0%
+     3 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.15ms |     0.6M |  55.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.10ms |     1.9M |   0.0%
+     4 | DQN    | SRC → E3 → C3 → A3 → DST                     |     FAIL |     0.1M |  50.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.80ms |     1.8M |   0.0%
+     5 | DQN    | SRC → E3 → C3 → A3 → DST                     |  22.77ms |     0.2M |  35.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.75ms |     1.8M |   0.0%
+     6 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.23ms |     0.1M |  45.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.65ms |     1.5M |   0.0%
+     7 | DQN    | SRC → E3 → C3 → A3 → DST                     |  38.65ms |     0.1M |  70.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.65ms |     1.9M |   0.0%
+     8 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.15ms |     0.6M |  55.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.70ms |     1.3M |   0.0%
+     9 | DQN    | SRC → E3 → C3 → A3 → DST                     |     FAIL |     0.1M |  55.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.90ms |     1.7M |   0.0%
+    10 | DQN    | SRC → E3 → C3 → A3 → DST                     |  38.25ms |     0.5M |  50.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.75ms |     2.2M |   0.0%
+    11 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.10ms |     0.1M |  55.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.55ms |     2.1M |   0.0%
+    12 | DQN    | SRC → E3 → C3 → A3 → DST                     |  39.20ms |     0.1M |  55.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.55ms |     5.7M |   0.0%
+    13 | DQN    | SRC → E1 → C1 → A1 → DST                     |  13.65ms |     6.5M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.40ms |     5.7M |   0.0%
+    14 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.70ms |     6.5M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.15ms |     5.7M |   0.0%
+    15 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.35ms |     6.8M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.30ms |     5.7M |   0.0%
+    16 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.20ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.40ms |     6.5M |   0.0%
+    17 | DQN    | SRC → E2 → C2 → A2 → DST                     |  10.15ms |     5.7M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.05ms |     6.5M |   0.0%
+    18 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.95ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.55ms |     6.5M |   0.0%
+    19 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.30ms |     5.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.75ms |     5.7M |   0.0%
+    20 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.40ms |     5.7M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.45ms |     5.7M |   0.0%
+    21 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.80ms |     6.8M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.30ms |     5.7M |   0.0%
+    22 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.00ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.70ms |     6.5M |   0.0%
+    23 | DQN    | SRC → E3 → C3 → A3 → DST                     |  12.05ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.10ms |     6.5M |   0.0%
+    24 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.80ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.90ms |     6.5M |   0.0%
+    25 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.00ms |     5.7M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.60ms |     5.7M |   0.0%
+    26 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.55ms |     6.8M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.85ms |     5.7M |   0.0%
+    27 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.10ms |     6.8M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.20ms |     5.7M |   0.0%
+    28 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.10ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.60ms |     6.5M |   0.0%
+    29 | DQN    | SRC → E3 → C3 → A2 → DST                     |  10.20ms |     7.5M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.45ms |     5.7M |   0.0%
+    30 | DQN    | SRC → E3 → C3 → A3 → DST                     |  11.25ms |     6.8M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.35ms |     5.7M |   0.0%
+
+  [Diagnostic] Congestion quality for high_load:
+    Max util: 0.57
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC4: High Load
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      19.516       13.232
+  Std dev (ms)                         12.775        0.389
+  Median (ms)                          11.475       13.300
+  Min (ms)                              9.700       12.650
+  Max (ms)                             39.450       13.900
+  Valid episodes                           28           30
+
+  Delay DQN vs OSPF: -47.5%  (✗ worse)
+
+  [PACKET LOSS]
+  Mean packet loss                     19.30%        0.00%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                4.00M        4.49M
+  Throughput DQN vs OSPF: -11.0%  (✗ lower)
+
+  DQN top paths:
+     22× | SRC → E3 → C3 → A3 → DST
+      4× | SRC → E3 → C3 → A2 → DST
+      2× | SRC → E2 → C2 → A2 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_high_load_20260416_105843_episodes.csv
+  [Log] JSON → /home/vantai/projects/sdn_rl/sdn_rl/logs/mininet/final_high_load_20260416_105843_summary.json
+
+====================================================================
+  FINAL SUMMARY TABLE
+====================================================================
+  Scenario                   DQN delay  OSPF delay   Δdelay   DQN loss  OSPF loss
+  ────────────────────────────────────────────────────────────────────────────
+  Edge Bottleneck               10.36ms      16.50ms   +37.2%  ✓      0.0%      2.2%
+  Multi-path Congestion         11.46ms      15.15ms   +24.4%  ✓      0.2%      1.7%
+  Edge-Core Link Failure        10.99ms      29.64ms   +62.9%  ✓      0.0%     15.2%
+  High Load                     19.52ms      13.23ms   -47.5%  ✗     19.3%      0.0%
+====================================================================
+
+✅ Evaluation complete!
+   Logs → logs/mininet/

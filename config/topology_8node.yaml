@@ -1,0 +1,60 @@
+topology:
+  nodes: ["SRC", "A", "B", "C", "D", "E", "F", "DST"]
+  # [from, to, base_delay_ms, base_bw_mbps]
+  edges:
+    # SRC connections - hai đường ra khác nhau rõ rệt
+    - ["SRC", "A", 2.0, 100.0]   # SRC→A: nhanh, băng thông cao
+    - ["SRC", "B", 3.0,  80.0]   # SRC→B: chậm hơn một chút
+
+    # Layer giữa - tạo mesh để có nhiều đường
+    - ["A", "C",  4.0, 100.0]    # A→C: nhanh
+    - ["A", "D",  6.0,  60.0]    # A→D: chậm hơn
+    - ["B", "C",  5.0,  70.0]    # B→C: trung bình
+    - ["B", "D",  3.0,  80.0]    # B→D: nhanh (bù lại SRC→B chậm)
+
+    # Bottleneck node E - điểm tắc nghẽn
+    - ["C", "E",  2.0,  50.0]    # C→E: băng thông thấp = bottleneck
+    - ["D", "E",  2.0,  50.0]    # D→E: cũng bottleneck
+    - ["E", "F",  1.0, 100.0]    # E→F: nhanh sau bottleneck
+
+    # Bypass path - đường tránh bottleneck (delay cao hơn nhưng BW cao)
+    - ["C", "F",  8.0, 100.0]    # C→F trực tiếp: chậm nhưng không qua E
+    - ["D", "F",  7.0, 100.0]    # D→F trực tiếp: chậm nhưng không qua E
+
+    # DST connections
+    - ["F", "DST", 1.0, 100.0]
+
+  source: "SRC"
+  destination: "DST"
+
+normalization:
+  max_delay_ms:  100.0   # Tăng lên vì topology lớn hơn
+  max_bw_mbps:   200.0
+  max_queue:     1.0
+  acceptable_delay_ms: 12.0
+
+environment:
+  max_steps_per_episode: 15   # 8 node, tối đa 7 hop, cho thêm buffer
+  queue_penalty_weight: 0.3   # Tăng alpha vì bottleneck E quan trọng hơn
+
+agent:
+  gamma: 0.95
+  epsilon_start: 1.0
+  epsilon_end:   0.05
+  epsilon_decay: 0.997        # Giảm chậm hơn vì bài toán phức tạp hơn
+  learning_rate: 0.0005       # Nhỏ hơn để stable hơn với topology lớn
+  batch_size:    128          # Tăng batch size
+  buffer_capacity: 100000     # Buffer lớn hơn
+  target_update_freq: 500     # Update target thường hơn
+  hidden_layers: [256, 128, 64]  # Thêm 1 layer vì state lớn hơn
+  # Thêm mới cho PER:
+  use_per: true
+  per_alpha: 0.6          # mức độ ưu tiên (0=uniform, 1=full)
+  per_beta_start: 0.4     # IS correction ban đầu (nhỏ = ít hiệu chỉnh)
+  per_beta_end: 1.0       # IS correction cuối training (đầy đủ)
+  per_beta_steps: 100000  # bước để anneal beta
+
+training:
+  n_episodes: 3000
+  save_every:  500
+  log_every:   100

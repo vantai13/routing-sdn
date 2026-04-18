@@ -1,0 +1,98 @@
+# config/default.yaml
+# ═══════════════════════════════════════════════════════════════
+# V3 — Optimized for Mininet deployment (Approach C: iperf + netem)
+# ═══════════════════════════════════════════════════════════════
+#
+# THAY ĐỔI SO VỚI V2:
+#   1. Agent hyperparams tối ưu theo paper benchmarks
+#   2. Normalization phù hợp hơn (delay_budget giảm)
+#   3. Bỏ jitter-related params khỏi normalization
+#   4. Training episodes tăng nhẹ cho stability
+#
+
+topology:
+  nodes: ["SRC", "E1", "E2", "E3", "C1", "C2", "C3", "C4", "A1", "A2", "A3", "DST"]
+  edges:
+    # [from, to, base_delay_ms, base_bw_mbps]
+    # SRC → Edge: 8 Mbps
+    - ["SRC", "E1",  2.0,  8.0]
+    - ["SRC", "E2",  2.5,  8.0]
+    - ["SRC", "E3",  3.0,  8.0]
+    # Edge → Core: 6 Mbps (BOTTLENECK)
+    - ["E1",  "C1",  3.0,  6.0]
+    - ["E1",  "C2",  4.0,  6.0]
+    - ["E2",  "C1",  4.0,  6.0]
+    - ["E2",  "C2",  3.0,  6.0]
+    - ["E2",  "C3",  4.0,  6.0]
+    - ["E3",  "C3",  3.0,  6.0]
+    - ["E3",  "C4",  4.0,  6.0]
+    # Core ↔ Core: 4 Mbps
+    - ["C1",  "C2",  1.0,  4.0]
+    - ["C2",  "C3",  1.0,  4.0]
+    - ["C3",  "C4",  1.0,  4.0]
+    - ["C1",  "C3",  2.0,  4.0]
+    - ["C2",  "C4",  2.0,  4.0]
+    # Core → Agg: 6 Mbps
+    - ["C1",  "A1",  2.0,  6.0]
+    - ["C2",  "A1",  3.0,  6.0]
+    - ["C2",  "A2",  2.0,  6.0]
+    - ["C3",  "A2",  2.0,  6.0]
+    - ["C3",  "A3",  3.0,  6.0]
+    - ["C4",  "A3",  2.0,  6.0]
+    # Agg → DST: 8 Mbps
+    - ["A1",  "DST", 1.5,  8.0]
+    - ["A2",  "DST", 1.5,  8.0]
+    - ["A3",  "DST", 1.5,  8.0]
+  source: "SRC"
+  destination: "DST"
+
+normalization:
+  max_delay_ms:         50.0
+  max_bw_mbps:          10.0
+  max_queue:              1.0
+  max_utilization:        1.0
+  max_loss_rate:          1.0
+  max_jitter_ms:         20.0    # kept for backward compat, not used in reward v3
+  acceptable_delay_ms:   12.0
+  delay_budget_ms:       25.0    # giảm từ 30 → tighter budget → agent phải optimize hơn
+
+environment:
+  max_steps_per_episode: 20
+  max_queue_size:        100
+  queue_penalty_weight:   0.3
+
+agent:
+  # ── Core RL params (optimized) ──
+  gamma:              0.95       # giảm từ 0.97 → shorter horizon, phù hợp 4-hop paths
+  epsilon_start:      1.0
+  epsilon_end:        0.05
+  epsilon_decay:      0.9992     # chậm hơn → explore lâu hơn
+  learning_rate:      0.0003     # tăng từ 0.0002 → learn nhanh hơn
+  batch_size:         128        # giảm từ 256 → gradient ít bị average
+  buffer_capacity:  100000       # giảm từ 200K → đủ cho 18K episodes
+  target_update_freq: 500        # tăng từ 300 → stable hơn
+  
+  # ── Network architecture ──
+  hidden_layers: [256, 128]      # bỏ layer 64 → simpler, less overfit
+  
+  # ── PER ──
+  use_per: true
+  per_alpha:          0.6
+  per_beta_start:     0.4
+  per_beta_end:       1.0
+  per_beta_steps:   150000
+  
+  # ── Softmax exploration ──
+  temp_start:         2.0
+  temp_end:           0.15       # tăng từ 0.1 → giữ chút exploration ở cuối
+  temp_decay:         0.9997 
+  
+  # ── Entropy bonus (less aggressive) ──
+  entropy_coef:       0.03       # giảm từ 0.05 → ít dominate loss
+  entropy_coef_end:   0.005      # tăng từ 0.001 → maintain diversity
+  entropy_coef_decay: 0.9992
+
+training:
+  n_episodes:    18000
+  save_every:     1000
+  log_every:       200

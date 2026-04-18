@@ -1,0 +1,48 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# # Logs
+# *.log
+
+# Env
+.env
+.env.*
+
+# Node modules (nếu có)
+node_modules/
+
+# Python (nếu có)
+__pycache__/
+*.pyc
+
+# Build / dist
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# Mac/Linux temp
+*.swp
+
+# Machine Learning Models (Nặng, không nên đẩy lên Git)
+saved_models/
+*.pth
+
+# Results (Ảnh và báo cáo kết quả)
+results/
+*.png
+*.txt
+
+# AI Coding Assistants / Claude Code (Chặn cấu hình chứa Key và lịch sử)
+*.md
+.claude/*
+CLAUDE.md
+.claude/*
+.claude/settings.json
+.claude/history/
+.claude/logs/
+
+# (Ghi chú: Cố tình không chặn file CLAUDE.md và .claude/commands/ để đẩy lên Git)

@@ -1,0 +1,184 @@
+
+============================================================
+  Training v2 — Softmax Exploration + Entropy Bonus
+  Config  : config/default.yaml
+  Episodes: 18000
+  State   : 81D | Actions: 12
+  T_start=2.00 → T_end=0.15
+  H_coef =0.030 → H_end=0.0050
+============================================================
+
+  Phase schedule (giống v1 nhưng không có consolidation):
+  0%-30%  : Foundation (normal only)
+  30%-50% : Awareness  (+ bottleneck_E)
+  50%-70% : Adaptation (+ congestion_top)
+  70%-85% : Resilience (+ link_failure_EC)
+  85%-100%: Mastery    (all scenarios)
+
+
+  ▶ Phase1:Foundation: Train normal — agent học đến đích cơ bản
+    T=2.000, H_coef=0.0300
+Ep   200/18000 | Phase1:Foundation      | Reward:   10.83 | Success: 100.0% | Loss: -0.0108 | T=1.884 | ε=0.852 | H=0.0256 | Buffer:    868
+Ep   400/18000 | Phase1:Foundation      | Reward:   11.35 | Success: 100.0% | Loss: -0.0423 | T=1.774 | ε=0.726 | H=0.0218 | Buffer:   1689
+Ep   600/18000 | Phase1:Foundation      | Reward:   11.12 | Success: 100.0% | Loss: -0.0488 | T=1.670 | ε=0.619 | H=0.0186 | Buffer:   2529
+Ep   800/18000 | Phase1:Foundation      | Reward:   10.94 | Success: 100.0% | Loss: -0.0420 | T=1.573 | ε=0.527 | H=0.0158 | Buffer:   3390
+Ep  1000/18000 | Phase1:Foundation      | Reward:   11.03 | Success: 100.0% | Loss: -0.0359 | T=1.482 | ε=0.449 | H=0.0135 | Buffer:   4244
+  [Diversity ep1000] first-hop: {'E1': 39, 'E2': 4, 'E3': 7} | top=78% | unique=3
+  [Q@SRC] E1=10.23 | E2=10.13 | E3=10.08
+  ⚠️  Collapse risk — top=78%
+Ep  1200/18000 | Phase1:Foundation      | Reward:   11.33 | Success: 100.0% | Loss: -0.0305 | T=1.395 | ε=0.383 | H=0.0115 | Buffer:   5070
+Ep  1400/18000 | Phase1:Foundation      | Reward:   11.20 | Success: 100.0% | Loss: -0.0258 | T=1.314 | ε=0.326 | H=0.0098 | Buffer:   5908
+Ep  1600/18000 | Phase1:Foundation      | Reward:   11.49 | Success: 100.0% | Loss: -0.0220 | T=1.237 | ε=0.278 | H=0.0083 | Buffer:   6726
+Ep  1800/18000 | Phase1:Foundation      | Reward:   11.39 | Success: 100.0% | Loss: -0.0187 | T=1.165 | ε=0.237 | H=0.0071 | Buffer:   7553
+Ep  2000/18000 | Phase1:Foundation      | Reward:   11.38 | Success: 100.0% | Loss: -0.0159 | T=1.098 | ε=0.202 | H=0.0061 | Buffer:   8379
+  [Diversity ep2000] first-hop: {'E1': 41, 'E2': 3, 'E3': 6} | top=82% | unique=3
+  [Q@SRC] E1=10.37 | E2=10.15 | E3=10.14
+  ⚠️  Collapse risk — top=82%
+Ep  2200/18000 | Phase1:Foundation      | Reward:   11.53 | Success: 100.0% | Loss: -0.0135 | T=1.034 | ε=0.172 | H=0.0052 | Buffer:   9193
+Ep  2400/18000 | Phase1:Foundation      | Reward:   11.55 | Success: 100.0% | Loss: -0.0121 | T=0.973 | ε=0.146 | H=0.0050 | Buffer:  10004
+Ep  2600/18000 | Phase1:Foundation      | Reward:   11.50 | Success: 100.0% | Loss: -0.0120 | T=0.917 | ε=0.125 | H=0.0050 | Buffer:  10822
+Ep  2800/18000 | Phase1:Foundation      | Reward:   11.46 | Success: 100.0% | Loss: -0.0120 | T=0.863 | ε=0.106 | H=0.0050 | Buffer:  11641
+Ep  3000/18000 | Phase1:Foundation      | Reward:   11.60 | Success: 100.0% | Loss: -0.0120 | T=0.813 | ε=0.091 | H=0.0050 | Buffer:  12450
+  [Diversity ep3000] first-hop: {'E1': 14, 'E2': 24, 'E3': 12} | top=48% | unique=3
+  [Q@SRC] E1=10.22 | E2=10.23 | E3=10.17
+  ✅ Good diversity
+Ep  3200/18000 | Phase1:Foundation      | Reward:   11.66 | Success: 100.0% | Loss: -0.0120 | T=0.766 | ε=0.077 | H=0.0050 | Buffer:  13256
+Ep  3400/18000 | Phase1:Foundation      | Reward:   11.63 | Success: 100.0% | Loss: -0.0120 | T=0.721 | ε=0.066 | H=0.0050 | Buffer:  14063
+Ep  3600/18000 | Phase1:Foundation      | Reward:   11.69 | Success: 100.0% | Loss: -0.0120 | T=0.679 | ε=0.056 | H=0.0050 | Buffer:  14867
+Ep  3800/18000 | Phase1:Foundation      | Reward:   11.64 | Success: 100.0% | Loss: -0.0120 | T=0.640 | ε=0.050 | H=0.0050 | Buffer:  15672
+Ep  4000/18000 | Phase1:Foundation      | Reward:   11.71 | Success: 100.0% | Loss: -0.0120 | T=0.602 | ε=0.050 | H=0.0050 | Buffer:  16474
+  [Diversity ep4000] first-hop: {'E1': 38, 'E2': 11, 'E3': 1} | top=76% | unique=3
+  [Q@SRC] E1=10.25 | E2=10.18 | E3=10.07
+  ⚠️  Collapse risk — top=76%
+Ep  4200/18000 | Phase1:Foundation      | Reward:   11.71 | Success: 100.0% | Loss: -0.0120 | T=0.567 | ε=0.050 | H=0.0050 | Buffer:  17277
+Ep  4400/18000 | Phase1:Foundation      | Reward:   11.75 | Success: 100.0% | Loss: -0.0120 | T=0.534 | ε=0.050 | H=0.0050 | Buffer:  18077
+Ep  4600/18000 | Phase1:Foundation      | Reward:   11.75 | Success: 100.0% | Loss: -0.0120 | T=0.503 | ε=0.050 | H=0.0050 | Buffer:  18877
+Ep  4800/18000 | Phase1:Foundation      | Reward:   11.76 | Success: 100.0% | Loss: -0.0120 | T=0.474 | ε=0.050 | H=0.0050 | Buffer:  19677
+Ep  5000/18000 | Phase1:Foundation      | Reward:   11.75 | Success: 100.0% | Loss: -0.0120 | T=0.446 | ε=0.050 | H=0.0050 | Buffer:  20477
+  [Diversity ep5000] first-hop: {'E1': 36, 'E2': 14} | top=72% | unique=2
+  [Q@SRC] E1=10.22 | E2=10.16 | E3=9.99
+  ⚠️  Collapse risk — top=72%
+Ep  5200/18000 | Phase1:Foundation      | Reward:   11.78 | Success: 100.0% | Loss: -0.0120 | T=0.420 | ε=0.050 | H=0.0050 | Buffer:  21278
+Ep  5400/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0120 | T=0.396 | ε=0.050 | H=0.0050 | Buffer:  22078
+
+  ▶ Phase2:Awareness: + bottleneck — agent bắt đầu thấy congestion
+    T=0.396, H_coef=0.0050
+Ep  5600/18000 | Phase2:Awareness       | Reward:   11.47 | Success: 100.0% | Loss: -0.0119 | T=0.373 | ε=0.050 | H=0.0050 | Buffer:  22878
+Ep  5800/18000 | Phase2:Awareness       | Reward:   11.69 | Success: 100.0% | Loss: -0.0119 | T=0.351 | ε=0.050 | H=0.0050 | Buffer:  23678
+Ep  6000/18000 | Phase2:Awareness       | Reward:   11.65 | Success: 100.0% | Loss: -0.0120 | T=0.331 | ε=0.050 | H=0.0050 | Buffer:  24479
+  [Diversity ep6000] first-hop: {'E1': 48, 'E2': 1, 'E3': 1} | top=96% | unique=3
+  [Q@SRC] E1=10.30 | E2=10.12 | E3=10.05
+  ⚠️  Collapse risk — top=96%
+  → Entropy boost: 0.0050 → 0.0150
+Ep  6200/18000 | Phase2:Awareness       | Reward:   11.67 | Success: 100.0% | Loss: -0.0336 | T=0.311 | ε=0.050 | H=0.0128 | Buffer:  25280
+Ep  6400/18000 | Phase2:Awareness       | Reward:   11.66 | Success: 100.0% | Loss: -0.0286 | T=0.293 | ε=0.050 | H=0.0109 | Buffer:  26080
+Ep  6600/18000 | Phase2:Awareness       | Reward:   11.67 | Success: 100.0% | Loss: -0.0243 | T=0.276 | ε=0.050 | H=0.0093 | Buffer:  26880
+Ep  6800/18000 | Phase2:Awareness       | Reward:   11.67 | Success: 100.0% | Loss: -0.0207 | T=0.260 | ε=0.050 | H=0.0079 | Buffer:  27680
+Ep  7000/18000 | Phase2:Awareness       | Reward:   11.71 | Success: 100.0% | Loss: -0.0176 | T=0.245 | ε=0.050 | H=0.0067 | Buffer:  28480
+  [Diversity ep7000] first-hop: {'E1': 25, 'E2': 18, 'E3': 7} | top=50% | unique=3
+  [Q@SRC] E1=8.70 | E2=9.19 | E3=9.39
+  ✅ Good diversity
+Ep  7200/18000 | Phase2:Awareness       | Reward:   11.66 | Success: 100.0% | Loss: -0.0149 | T=0.231 | ε=0.050 | H=0.0057 | Buffer:  29280
+Ep  7400/18000 | Phase2:Awareness       | Reward:   11.65 | Success: 100.0% | Loss: -0.0127 | T=0.217 | ε=0.050 | H=0.0050 | Buffer:  30080
+Ep  7600/18000 | Phase2:Awareness       | Reward:   11.63 | Success: 100.0% | Loss: -0.0119 | T=0.204 | ε=0.050 | H=0.0050 | Buffer:  30880
+Ep  7800/18000 | Phase2:Awareness       | Reward:   11.63 | Success: 100.0% | Loss: -0.0119 | T=0.193 | ε=0.050 | H=0.0050 | Buffer:  31680
+Ep  8000/18000 | Phase2:Awareness       | Reward:   11.63 | Success: 100.0% | Loss: -0.0120 | T=0.181 | ε=0.050 | H=0.0050 | Buffer:  32480
+  [Diversity ep8000] first-hop: {'E1': 25, 'E2': 2, 'E3': 23} | top=50% | unique=3
+  [Q@SRC] E1=8.69 | E2=9.40 | E3=9.54
+  ✅ Good diversity
+Ep  8200/18000 | Phase2:Awareness       | Reward:   11.59 | Success: 100.0% | Loss: -0.0120 | T=0.171 | ε=0.050 | H=0.0050 | Buffer:  33280
+Ep  8400/18000 | Phase2:Awareness       | Reward:   11.60 | Success: 100.0% | Loss: -0.0119 | T=0.161 | ε=0.050 | H=0.0050 | Buffer:  34080
+Ep  8600/18000 | Phase2:Awareness       | Reward:   11.58 | Success: 100.0% | Loss: -0.0119 | T=0.151 | ε=0.050 | H=0.0050 | Buffer:  34880
+Ep  8800/18000 | Phase2:Awareness       | Reward:   11.55 | Success: 100.0% | Loss: -0.0119 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  35680
+Ep  9000/18000 | Phase2:Awareness       | Reward:   11.60 | Success: 100.0% | Loss: -0.0119 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  36480
+  [Diversity ep9000] first-hop: {'E1': 25, 'E2': 4, 'E3': 21} | top=50% | unique=3
+  [Q@SRC] E1=8.90 | E2=9.19 | E3=9.48
+  ✅ Good diversity
+
+  ▶ Phase3:Adaptation: + congestion_top — multi-path congestion
+    T=0.150, H_coef=0.0050
+Ep  9200/18000 | Phase3:Adaptation      | Reward:   11.25 | Success: 100.0% | Loss: -0.0119 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  37280
+Ep  9400/18000 | Phase3:Adaptation      | Reward:   11.13 | Success: 100.0% | Loss: -0.0119 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  38080
+Ep  9600/18000 | Phase3:Adaptation      | Reward:   11.18 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  38880
+Ep  9800/18000 | Phase3:Adaptation      | Reward:   11.24 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  39680
+Ep 10000/18000 | Phase3:Adaptation      | Reward:   11.28 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  40480
+  [Diversity ep10000] first-hop: {'E1': 24, 'E2': 3, 'E3': 23} | top=48% | unique=3
+  [Q@SRC] E1=8.37 | E2=9.00 | E3=9.30
+  ✅ Good diversity
+Ep 10200/18000 | Phase3:Adaptation      | Reward:   11.35 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  41280
+Ep 10400/18000 | Phase3:Adaptation      | Reward:   11.23 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  42080
+Ep 10600/18000 | Phase3:Adaptation      | Reward:   11.27 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  42880
+Ep 10800/18000 | Phase3:Adaptation      | Reward:   11.32 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  43680
+Ep 11000/18000 | Phase3:Adaptation      | Reward:   11.30 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  44480
+  [Diversity ep11000] first-hop: {'E1': 25, 'E2': 7, 'E3': 18} | top=50% | unique=3
+  [Q@SRC] E1=8.33 | E2=8.81 | E3=9.22
+  ✅ Good diversity
+Ep 11200/18000 | Phase3:Adaptation      | Reward:   11.34 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  45280
+Ep 11400/18000 | Phase3:Adaptation      | Reward:   11.20 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  46080
+Ep 11600/18000 | Phase3:Adaptation      | Reward:   11.26 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  46880
+Ep 11800/18000 | Phase3:Adaptation      | Reward:   11.33 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  47680
+Ep 12000/18000 | Phase3:Adaptation      | Reward:   11.26 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  48480
+  [Diversity ep12000] first-hop: {'E1': 25, 'E2': 14, 'E3': 11} | top=50% | unique=3
+  [Q@SRC] E1=8.84 | E2=8.87 | E3=9.22
+  ✅ Good diversity
+Ep 12200/18000 | Phase3:Adaptation      | Reward:   11.31 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  49280
+Ep 12400/18000 | Phase3:Adaptation      | Reward:   11.12 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  50080
+Ep 12600/18000 | Phase3:Adaptation      | Reward:   11.27 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  50880
+
+  ▶ Phase4:Resilience: + link_failure — agent học fail recovery
+    T=0.150, H_coef=0.0050
+Ep 12800/18000 | Phase4:Resilience      | Reward:   11.29 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  51680
+Ep 13000/18000 | Phase4:Resilience      | Reward:   11.27 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  52481
+  [Diversity ep13000] first-hop: {'E1': 25, 'E2': 14, 'E3': 11} | top=50% | unique=3
+  [Q@SRC] E1=8.15 | E2=8.68 | E3=9.14
+  ✅ Good diversity
+Ep 13200/18000 | Phase4:Resilience      | Reward:   11.37 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  53281
+Ep 13400/18000 | Phase4:Resilience      | Reward:   11.26 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  54081
+Ep 13600/18000 | Phase4:Resilience      | Reward:   11.19 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  54881
+Ep 13800/18000 | Phase4:Resilience      | Reward:   11.27 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  55682
+Ep 14000/18000 | Phase4:Resilience      | Reward:   11.19 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  56482
+  [Diversity ep14000] first-hop: {'E1': 39, 'E2': 8, 'E3': 3} | top=78% | unique=3
+  [Q@SRC] E1=9.28 | E2=9.26 | E3=9.22
+  ⚠️  Collapse risk — top=78%
+Ep 14200/18000 | Phase4:Resilience      | Reward:   11.37 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  57283
+Ep 14400/18000 | Phase4:Resilience      | Reward:   11.27 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  58083
+Ep 14600/18000 | Phase4:Resilience      | Reward:   11.29 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  58885
+Ep 14800/18000 | Phase4:Resilience      | Reward:   11.25 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  59687
+Ep 15000/18000 | Phase4:Resilience      | Reward:   11.23 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  60489
+  [Diversity ep15000] first-hop: {'E1': 25, 'E2': 11, 'E3': 14} | top=50% | unique=3
+  [Q@SRC] E1=8.34 | E2=8.64 | E3=8.93
+  ✅ Good diversity
+Ep 15200/18000 | Phase4:Resilience      | Reward:   11.19 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  61294
+
+  ▶ Phase5:Mastery: All scenarios — agent tổng quát hóa
+    T=0.150, H_coef=0.0050
+Ep 15400/18000 | Phase5:Mastery         | Reward:   11.12 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  62101
+Ep 15600/18000 | Phase5:Mastery         | Reward:   11.00 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  62907
+Ep 15800/18000 | Phase5:Mastery         | Reward:   10.40 | Success: 100.0% | Loss: -0.0118 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  63732
+Ep 16000/18000 | Phase5:Mastery         | Reward:   10.07 | Success: 100.0% | Loss: -0.0117 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  64557
+  [Diversity ep16000] first-hop: {'E1': 46, 'E2': 2, 'E3': 2} | top=92% | unique=3
+  [Q@SRC] E1=9.24 | E2=9.20 | E3=9.21
+  ⚠️  Collapse risk — top=92%
+  → Entropy boost: 0.0050 → 0.0150
+Ep 16200/18000 | Phase5:Mastery         | Reward:    9.75 | Success: 100.0% | Loss: -0.0335 | T=0.150 | ε=0.050 | H=0.0128 | Buffer:  65395
+Ep 16400/18000 | Phase5:Mastery         | Reward:    9.59 | Success: 100.0% | Loss: -0.0285 | T=0.150 | ε=0.050 | H=0.0109 | Buffer:  66246
+Ep 16600/18000 | Phase5:Mastery         | Reward:    9.47 | Success: 100.0% | Loss: -0.0241 | T=0.150 | ε=0.050 | H=0.0093 | Buffer:  67095
+Ep 16800/18000 | Phase5:Mastery         | Reward:    9.31 | Success: 100.0% | Loss: -0.0203 | T=0.150 | ε=0.050 | H=0.0079 | Buffer:  67953
+Ep 17000/18000 | Phase5:Mastery         | Reward:    9.77 | Success: 100.0% | Loss: -0.0171 | T=0.150 | ε=0.050 | H=0.0067 | Buffer:  68802
+  [Diversity ep17000] first-hop: {'E1': 19, 'E2': 15, 'E3': 16} | top=38% | unique=3
+  [Q@SRC] E1=8.90 | E2=8.89 | E3=8.89
+  ✅ Good diversity
+Ep 17200/18000 | Phase5:Mastery         | Reward:    9.58 | Success: 100.0% | Loss: -0.0144 | T=0.150 | ε=0.050 | H=0.0057 | Buffer:  69667
+Ep 17400/18000 | Phase5:Mastery         | Reward:    9.37 | Success: 100.0% | Loss: -0.0121 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  70514
+Ep 17600/18000 | Phase5:Mastery         | Reward:    9.78 | Success: 100.0% | Loss: -0.0113 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  71364
+Ep 17800/18000 | Phase5:Mastery         | Reward:    9.52 | Success: 100.0% | Loss: -0.0113 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  72209
+Ep 18000/18000 | Phase5:Mastery         | Reward:    9.73 | Success: 100.0% | Loss: -0.0114 | T=0.150 | ε=0.050 | H=0.0050 | Buffer:  73064
+  [Diversity ep18000] first-hop: {'E1': 16, 'E2': 16, 'E3': 18} | top=36% | unique=3
+  [Q@SRC] E1=9.39 | E2=9.39 | E3=9.39
+  ✅ Good diversity
+
+✅ Training v2 hoàn thành!
+⏱ Thời gian: 0:16:00.127821
+  T cuối: 0.1500 (mục tiêu: 0.15)
+  H_coef: 0.00500
+[Train] Biểu đồ lưu tại: results/training_curriculum_v2.png
