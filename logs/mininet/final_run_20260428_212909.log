@@ -1,0 +1,852 @@
+====================================================================
+  MININET EVALUATION — Speed-Optimized
+  Timestamp     : 20260428_212909
+  Scenarios     : ['bottleneck_E', 'congestion_top', 'link_failure_EC', 'high_load']
+  Episodes      : 30
+  Throughput    : YES
+  Loss          : YES (n_pings=10)
+  iperf3 dur    : 3s × 2 attempts (max)
+  Estimated time: ~50 min total
+  Log           : /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_run_20260428_212909.log
+====================================================================
+  Bugs fixed in this version:
+    BUG1 : ScenarioInjector restore() destroying TCLink delays
+    BUG2 : _start_background_iperf killing congestion streams
+    BUG3 : _stop_background_iperf_safe nested function scope
+    FIX7A: Throughput retry + iperf2 fallback
+    FIX7B: Packet loss measurement added
+    FIX7C: Diagnostic before cleanup
+    FIX7D: iperf3 duration 5s→3s
+====================================================================
+
+[Ready] Mininet + Ryu connected.
+
+====================================================================
+  Scenario: KC1: Edge Bottleneck
+====================================================================
+  [Netem] Injected 3 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: bottleneck_E
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 47456 connected with 10.0.1.3 port 5010
+34144
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 34100
+
+  [Setup] Installing background flow: SRC → E2 → C2 → A2 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 8.27ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 14.76ms
+    E1→C2: 11.84ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.95
+  [Congestion] Congested links: ['E1→C1']
+    🔴 E1→C1: 0.95
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟡 SRC→E1: 0.67
+    🟢 SRC→E2: 0.00
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 9.38ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 16.83ms
+    E1→C2: 13.22ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.35ms |     0.8M |   5.0%
+     2 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.40ms |     0.5M |   0.0%
+     3 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.30ms |     0.9M |   0.0%
+     4 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     0.5M |   5.0%
+     5 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.90ms |     0.9M |   0.0%
+     6 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.10ms |     0.7M |   0.0%
+     7 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  82.50ms |     0.7M |   0.0%
+     8 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.15ms |     0.8M |   5.0%
+     9 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  46.15ms |     0.7M |   0.0%
+    10 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.20ms |     0.9M |   0.0%
+  [Refresh] Re-injecting congestion at ep11...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 35504 connected with 10.0.1.3 port 5010
+45696
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 45685
+    11 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.70ms |     0.9M |   5.0%
+    12 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.25ms |     5.7M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.05ms |     0.7M |   0.0%
+    13 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  19.02ms |     1.1M |   0.0%
+    14 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     | 203.25ms |     0.8M |  10.0%
+    15 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  51.50ms |     0.8M |   5.0%
+    16 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.35ms |     0.8M |   5.0%
+    17 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.6M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.25ms |     0.3M |   5.0%
+    18 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.65ms |     1.1M |   0.0%
+    19 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     | 165.00ms |     0.8M |   0.0%
+    20 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  32.10ms |     0.3M |   0.0%
+  [Refresh] Re-injecting congestion at ep21...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 34388 connected with 10.0.1.3 port 5010
+57640
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 57635
+    21 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.45ms |     0.3M |   0.0%
+    22 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.15ms |     0.9M |   5.0%
+    23 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.20ms |     0.6M |   5.0%
+    24 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.6M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.55ms |     0.7M |   0.0%
+    25 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.20ms |     0.6M |   5.0%
+    26 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.15ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  38.30ms |     0.8M |   0.0%
+    27 | DQN    | SRC → E2 → C2 → A2 → DST                     |   9.20ms |     5.7M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.00ms |     0.9M |   0.0%
+    28 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.35ms |     0.6M |   0.0%
+    29 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.25ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  42.15ms |     4.1M |   0.0%
+    30 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  16.70ms |     4.0M |   5.0%
+
+  [Diagnostic] Congestion quality for bottleneck_E:
+    Max util: 0.73
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC1: Edge Bottleneck
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                       9.542       34.951
+  Std dev (ms)                          0.489       43.495
+  Median (ms)                           9.200       16.600
+  Min (ms)                              9.150       16.000
+  Max (ms)                             10.250      203.250
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +72.7%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%        2.20%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.67M        0.95M
+  Throughput DQN vs OSPF: +498.5%  (✓ higher)
+
+  DQN top paths:
+     19× | SRC → E2 → C2 → A2 → DST
+     10× | SRC → E2 → C1 → A1 → DST
+      1× | SRC → E2 → C2 → A1 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_bottleneck_E_20260428_212909_episodes.csv
+  [Log] JSON → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_bottleneck_E_20260428_212909_summary.json
+
+====================================================================
+  Scenario: KC2: Multi-path Congestion
+====================================================================
+  [Netem] Injected 4 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: congestion_top
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 50998 connected with 10.0.1.3 port 5010
+68727
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.0M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 33557 connected with 10.0.1.3 port 5011
+68838
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 5.0M UDP port 5011 via h_cg2 → E2 → C2 → C4 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 68722
+    [Verify] ✓ h_cg2 iperf PID: 68823
+
+  [Setup] Installing background flow: SRC → E3 → C4 → A3 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 8.27ms
+    SRC→E2: 10.34ms
+    SRC→E3: 3.00ms
+    E1→C1: 12.41ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 12.41ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.89
+  [Congestion] Congested links: ['E1→C1', 'E2→C2']
+    🔴 E1→C1: 0.89
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🔴 E2→C2: 0.88
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟡 SRC→E1: 0.62
+    🟡 SRC→E2: 0.61
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 9.38ms
+    SRC→E2: 11.72ms
+    SRC→E3: 3.00ms
+    E1→C1: 14.07ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 14.07ms
+     1 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.60ms |     2.1M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.45ms |     1.1M |   5.0%
+     2 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.95ms |     1.4M |   0.0%
+     3 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.60ms |     1.4M |   0.0%
+     4 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.0M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.70ms |     1.4M |   0.0%
+     5 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.00ms |     1.4M |   5.0%
+     6 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.35ms |     1.3M |   0.0%
+     7 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.70ms |     1.1M |   0.0%
+     8 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     1.3M |   0.0%
+     9 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.0M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.60ms |     1.4M |   0.0%
+    10 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.55ms |     1.2M |   0.0%
+  [Refresh] Re-injecting congestion at ep11...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 51368 connected with 10.0.1.3 port 5010
+79792
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.0M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 46093 connected with 10.0.1.3 port 5011
+79943
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 5.0M UDP port 5011 via h_cg2 → E2 → C2 → C4 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 79787
+    [Verify] ✓ h_cg2 iperf PID: 79938
+    11 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.65ms |     1.2M |   5.0%
+    12 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     1.4M |   0.0%
+    13 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.95ms |     1.3M |   0.0%
+    14 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.55ms |     0.9M |   0.0%
+    15 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.55ms |     1.2M |   0.0%
+    16 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     1.3M |   0.0%
+    17 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     1.2M |   0.0%
+    18 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.65ms |     1.2M |   0.0%
+    19 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.60ms |     2.1M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     1.2M |   0.0%
+    20 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.0M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.65ms |     1.3M |   0.0%
+  [Refresh] Re-injecting congestion at ep21...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] ⚠ No host ports learned yet
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 43927 connected with 10.0.1.3 port 5010
+90699
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.0M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2243.04 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 60468 connected with 10.0.1.3 port 5011
+90846
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 5.0M UDP port 5011 via h_cg2 → E2 → C2 → C4 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 90694
+    [Verify] ✓ h_cg2 iperf PID: 90814
+    21 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     1.2M |   5.0%
+    22 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.95ms |     1.4M |   0.0%
+    23 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.90ms |     1.1M |   5.0%
+    24 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.70ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.80ms |     1.3M |   0.0%
+    25 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.75ms |     1.3M |   5.0%
+    26 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.60ms |     2.1M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.85ms |     1.0M |   0.0%
+    27 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.95ms |     1.3M |   0.0%
+    28 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     2.1M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.40ms |     1.0M |   0.0%
+    29 | DQN    | SRC → E3 → C3 → A2 → DST                     |   9.65ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  14.70ms |     1.3M |   0.0%
+    30 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  15.15ms |     5.6M |   0.0%
+
+  [Diagnostic] Congestion quality for congestion_top:
+    Max util: 0.99
+    Has congestion signal: True
+    Congested links: ['E1→C1']
+
+====================================================================
+  RESULTS — KC2: Multi-path Congestion
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      10.313       14.752
+  Std dev (ms)                          0.474        0.194
+  Median (ms)                          10.650       14.775
+  Min (ms)                              9.650       14.350
+  Max (ms)                             10.650       15.150
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +30.1%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%        1.00%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                3.40M        1.39M
+  Throughput DQN vs OSPF: +144.9%  (✓ higher)
+
+  DQN top paths:
+     20× | SRC → E3 → C4 → A3 → DST
+     10× | SRC → E3 → C3 → A2 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_congestion_top_20260428_212909_episodes.csv
+  [Log] JSON → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_congestion_top_20260428_212909_summary.json
+
+====================================================================
+  Scenario: KC3: Edge-Core Link Failure
+====================================================================
+  [Netem] Injected 2 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: link_failure_EC
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 38721 connected with 10.0.1.3 port 5010
+101768
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 101759
+
+  [Setup] Installing background flow: SRC → E2 → C2 → A2 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 1M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 6.21ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 34.36ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.77
+  [Congestion] Congested links: ['E1→C1']
+    🟡 E1→C1: 0.77
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🟢 E2→C3: 0.00
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟢 SRC→E1: 0.54
+    🟢 SRC→E2: 0.00
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 6.52ms
+    SRC→E2: 2.50ms
+    SRC→E3: 3.00ms
+    E1→C1: 39.89ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.35ms |     0.4M |  30.0%
+     2 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.70ms |     0.8M |  30.0%
+     3 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.85ms |     0.5M |  25.0%
+     4 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.00ms |     0.6M |  25.0%
+     5 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.65ms |     0.9M |  15.0%
+     6 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.85ms |     0.4M |  15.0%
+     7 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.95ms |     0.7M |  20.0%
+     8 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.35ms |     5.7M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.15ms |     0.7M |   5.0%
+     9 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.75ms |     0.6M |  25.0%
+    10 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.07ms |     0.5M |  20.0%
+  [Refresh] Re-injecting congestion at ep11...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 57326 connected with 10.0.1.3 port 5010
+113221
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 113216
+    11 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.00ms |     0.6M |  15.0%
+    12 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.23ms |     0.5M |  20.0%
+    13 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.05ms |     0.4M |  10.0%
+    14 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.68ms |     0.6M |  10.0%
+    15 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.95ms |     0.6M |   5.0%
+    16 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.80ms |     0.4M |  10.0%
+    17 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.45ms |     0.6M |  10.0%
+    18 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.15ms |     1.0M |  15.0%
+    19 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.20ms |     5.6M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.75ms |     0.5M |  20.0%
+    20 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.35ms |     0.8M |  15.0%
+  [Refresh] Re-injecting congestion at ep21...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2039.13 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 42912 connected with 10.0.1.3 port 5010
+124492
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 5.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 124487
+    21 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.85ms |     0.7M |  25.0%
+    22 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.27ms |     0.4M |  15.0%
+    23 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  30.05ms |     0.6M |  10.0%
+    24 | DQN    | SRC → E2 → C1 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.40ms |     0.8M |  15.0%
+    25 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  27.95ms |     0.5M |   0.0%
+    26 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.27ms |     0.5M |  10.0%
+    27 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.10ms |     0.5M |  35.0%
+    28 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  28.70ms |     0.3M |  25.0%
+    29 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.25ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.10ms |     0.7M |  25.0%
+    30 | DQN    | SRC → E1 → C2 → A2 → DST                     |   9.70ms |     5.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  29.50ms |     0.6M |   5.0%
+
+  [Diagnostic] Congestion quality for link_failure_EC:
+    Max util: 0.07
+    Has congestion signal: False
+
+====================================================================
+  RESULTS — KC3: Edge-Core Link Failure
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      10.185       28.764
+  Std dev (ms)                          0.138        0.593
+  Median (ms)                          10.200       28.950
+  Min (ms)                              9.700       27.675
+  Max (ms)                             10.700       30.050
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +64.6%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%       16.80%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.67M        0.59M
+  Throughput DQN vs OSPF: +859.9%  (✓ higher)
+
+  DQN top paths:
+     19× | SRC → E2 → C2 → A1 → DST
+      9× | SRC → E2 → C1 → A1 → DST
+      1× | SRC → E3 → C4 → A3 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_link_failure_EC_20260428_212909_episodes.csv
+  [Log] JSON → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_link_failure_EC_20260428_212909_summary.json
+
+====================================================================
+  Scenario: KC4: High Load
+====================================================================
+  [Netem] Injected 4 interfaces
+  [Netem] ✓ All verified
+  [Setup] Starting congestion traffic for: high_load
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 48284 connected with 10.0.1.3 port 5010
+135552
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 4.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 6 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 33694 connected with 10.0.1.3 port 5011
+135656
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 4.5M UDP port 5011 via h_cg2 → E2 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 135541
+    [Verify] ✓ h_cg2 iperf PID: 135598
+
+  [Setup] Installing background flow: SRC → E3 → C4 → A3 → DST
+  [Setup] Background flow: 6 rules
+
+  [ARP Warmup] Verifying connectivity...
+  [ARP Warmup] Routes set: ✓
+  [ARP Warmup] ✓ Connectivity verified
+  [ARP Warmup] Done.
+
+  [Setup] Starting background traffic (1260s)...
+  [Traffic] iperf UDP 2M × 1260s (background, port 5001)
+  [Traffic] signal established
+  [DelayProber] Started — measuring real link delays
+  [DelayProber] Status sau 6s:
+    SRC→E1: 7.39ms
+    SRC→E2: 9.16ms
+    SRC→E3: 3.00ms
+    E1→C1: 9.27ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+  OFP fresh links: 36/36
+
+  Running 30 episodes...
+    Ep | Method | Path                                         |    Delay |     Tput |   Loss
+  ──────────────────────────────────────────────────────────────────────────────────────
+  [Congestion] Max util: 0.81
+  [Congestion] Congested links: ['E1→C1', 'E2→C3']
+    🔴 E1→C1: 0.81
+    🟢 E1→C2: 0.00
+    🟢 E2→C1: 0.00
+    🟢 E2→C2: 0.00
+    🔴 E2→C3: 0.81
+    🟢 E3→C3: 0.00
+    🟢 E3→C4: 0.00
+    🟢 SRC→E1: 0.57
+    🟢 SRC→E2: 0.57
+    🟢 SRC→E3: 0.00
+  [DelayProber] Delays at ep1:
+    SRC→E1: 8.33ms
+    SRC→E2: 10.38ms
+    SRC→E3: 3.00ms
+    E1→C1: 10.38ms
+    E1→C2: 4.00ms
+    E2→C1: 4.00ms
+    E2→C2: 3.00ms
+     1 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+     1 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.80ms |     1.6M |   0.0%
+     2 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     2 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.95ms |     1.6M |   0.0%
+     3 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     3 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     1.6M |   0.0%
+     4 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     4 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.95ms |     1.6M |   0.0%
+     5 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     5 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.60ms |     1.6M |   0.0%
+     6 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     6 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     1.6M |   0.0%
+     7 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     7 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.75ms |     1.6M |   0.0%
+     8 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+     8 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     1.6M |   0.0%
+     9 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.20ms |     5.7M |   0.0%
+     9 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.50ms |     1.6M |   0.0%
+    10 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    10 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.90ms |     1.6M |   0.0%
+  [Refresh] Re-injecting congestion at ep11...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 34373 connected with 10.0.1.3 port 5010
+146219
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 4.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 6 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 41577 connected with 10.0.1.3 port 5011
+146369
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 4.5M UDP port 5011 via h_cg2 → E2 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 146213
+    [Verify] ✓ h_cg2 iperf PID: 146341
+    11 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    11 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.45ms |     1.6M |   0.0%
+    12 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    12 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.95ms |     1.6M |   0.0%
+    13 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    13 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     1.6M |   0.0%
+    14 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    14 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.65ms |     1.6M |   0.0%
+    15 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    15 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.95ms |     1.6M |   0.0%
+    16 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    16 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.45ms |     1.6M |   0.0%
+    17 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+    17 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.70ms |     1.6M |   0.0%
+    18 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    18 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.35ms |     1.6M |   0.0%
+    19 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    19 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.80ms |     1.6M |   0.0%
+    20 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    20 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.45ms |     1.6M |   0.0%
+  [Refresh] Re-injecting congestion at ep21...
+  [Congestion] ARP warmup for congestion hosts...
+    [MAC Learn] E1:SRC → port 1
+    [Flow] 8 rules installed
+    [Verify] ✓ h_cg1 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5010
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.1 port 45551 connected with 10.0.1.3 port 5010
+157010
+  [Congestion] ✓ Stream 0: h_cg1→h_cg3 4.5M UDP port 5010 via h_cg1 → E1 → C1 → C3 → A3 → h_cg3
+    [Flow] 6 rules installed
+    [Verify] ✓ h_cg2 iperf PID: ------------------------------------------------------------
+Client connecting to 10.0.1.3, UDP port 5011
+Sending 1470 byte datagrams, IPG target: 2492.27 us (kalman adjust)
+UDP buffer size:  208 KByte (default)
+------------------------------------------------------------
+[  1] local 10.0.1.2 port 36849 connected with 10.0.1.3 port 5011
+157134
+  [Congestion] ✓ Stream 1: h_cg2→h_cg3 4.5M UDP port 5011 via h_cg2 → E2 → C3 → A3 → h_cg3
+  [Congestion] Waiting 10.0s for OFP stats...
+    [Verify] ✓ h_cg1 iperf PID: 156971
+    [Verify] ✓ h_cg2 iperf PID: 157123
+    21 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    21 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.60ms |     1.6M |   0.0%
+    22 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    22 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.90ms |     1.6M |   0.0%
+    23 | DQN    | SRC → E2 → C2 → A1 → DST                     |  10.15ms |     5.7M |   0.0%
+    23 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.35ms |     1.6M |   0.0%
+    24 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    24 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     1.6M |   0.0%
+    25 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    25 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.10ms |     1.6M |   0.0%
+    26 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    26 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.45ms |     1.6M |   0.0%
+    27 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.65ms |     5.7M |   0.0%
+    27 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  13.05ms |     1.6M |   0.0%
+    28 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+    28 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.50ms |     1.6M |   0.0%
+    29 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+    29 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.50ms |     1.6M |   0.0%
+    30 | DQN    | SRC → E3 → C4 → A3 → DST                     |  10.70ms |     5.7M |   0.0%
+    30 | OSPF   | SRC → E1 → C1 → A1 → DST                     |  12.55ms |     5.5M |   0.0%
+
+  [Diagnostic] Congestion quality for high_load:
+    Max util: 0.98
+    Has congestion signal: True
+    Congested links: ['E1→C1']
+
+====================================================================
+  RESULTS — KC4: High Load
+====================================================================
+  Metric                                  DQN         OSPF
+  ────────────────────────────────────────────────────────
+  Mean delay (ms)                      10.627       12.665
+  Std dev (ms)                          0.124        0.217
+  Median (ms)                          10.650       12.575
+  Min (ms)                             10.150       12.350
+  Max (ms)                             10.700       13.100
+  Valid episodes                           30           30
+
+  Delay DQN vs OSPF: +16.1%  (✓ better)
+
+  [PACKET LOSS]
+  Mean packet loss                      0.00%        0.00%
+
+  [THROUGHPUT]
+  Mean throughput (Mbps)                5.67M        1.77M
+  Throughput DQN vs OSPF: +220.6%  (✓ higher)
+
+  DQN top paths:
+     28× | SRC → E3 → C4 → A3 → DST
+      2× | SRC → E2 → C2 → A1 → DST
+  OSPF top paths:
+     30× | SRC → E1 → C1 → A1 → DST
+====================================================================
+  [Log] CSV  → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_high_load_20260428_212909_episodes.csv
+  [Log] JSON → /home/vantai/routing-sdn/routing-sdn/logs/mininet/final_high_load_20260428_212909_summary.json
+
+====================================================================
+  FINAL SUMMARY TABLE
+====================================================================
+  Scenario                   DQN delay  OSPF delay   Δdelay   DQN loss  OSPF loss
+  ────────────────────────────────────────────────────────────────────────────
+  Edge Bottleneck                9.54ms      34.95ms   +72.7%  ✓      0.0%      2.2%
+  Multi-path Congestion         10.31ms      14.75ms   +30.1%  ✓      0.0%      1.0%
+  Edge-Core Link Failure        10.19ms      28.76ms   +64.6%  ✓      0.0%     16.8%
+  High Load                     10.63ms      12.66ms   +16.1%  ✓      0.0%      0.0%
+====================================================================
+
+✅ Evaluation complete!
+   Logs → logs/mininet/
