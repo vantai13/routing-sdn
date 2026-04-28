@@ -520,51 +520,68 @@ def _ecmp_action():
     return _fn
 
 
+# training/evaluate.py — Replace main và compare_methods
+
 # ══════════════════════════════════════════════════════════════
-# Main compare function — FIXED methodology
+# REPLACE: compare_methods — thêm eval_mode parameter
 # ══════════════════════════════════════════════════════════════
 
 def compare_methods(scenario: str, n_episodes: int = 200,
-                    config_path: str = 'config/default.yaml') -> dict:
+                    config_path: str = 'config/default.yaml',
+                    eval_mode: str = 'deterministic') -> dict:
+    """
+    So sánh DQN vs OSPF vs ECMP.
+    
+    Args:
+        eval_mode: 
+          'deterministic' - dùng *_eval scenarios (E1 luôn congested)
+                            → measures performance under fixed conditions
+          'stochastic'    - dùng training scenarios (random congested edge)
+                            → measures generalization across distribution
+    
+    KHÁC BIỆT METHODOLOGY:
+    - deterministic: agent có biết exactly congested edge nào (E1)
+                     → "does agent learn optimal action given known state?"
+    - stochastic: agent phải GENERALIZE
+                  → "does agent transfer policy to unseen instantiations?"
+    """
     from network.scenario_config import EVAL_SCENARIO_MAP
 
     cfg = load_config(config_path)
 
-    logger.info(f"\nEvaluating scenario: '{scenario}' ({n_episodes} episodes)...")
+    logger.info(f"\nEvaluating scenario: '{scenario}' ({n_episodes} eps, mode={eval_mode})...")
 
     agent = load_agent(scenario, cfg)
-    agent.epsilon = 0.0  # pure greedy trong eval
+    agent.epsilon = 0.0
 
-    # Lấy eval scenario (deterministic version)
-    eval_scenario = EVAL_SCENARIO_MAP.get(scenario, scenario)
-    if eval_scenario != scenario:
-        logger.info(f"  Using eval scenario: '{eval_scenario}' (deterministic)")
+    # KEY CHANGE: chọn eval scenario dựa trên mode
+    if eval_mode == 'deterministic':
+        eval_scenario = EVAL_SCENARIO_MAP.get(scenario, scenario)
+        logger.info(f"  [Mode: DETERMINISTIC] Using '{eval_scenario}' (fixed congestion)")
+    elif eval_mode == 'stochastic':
+        eval_scenario = scenario  # dùng training scenario (có random)
+        logger.info(f"  [Mode: STOCHASTIC] Using '{eval_scenario}' (randomized congestion)")
+    else:
+        raise ValueError(f"eval_mode phải là 'deterministic' hoặc 'stochastic', got '{eval_mode}'")
 
-    # MỘT env duy nhất cho tất cả
     env = SDNRoutingEnv(cfg, scenario=eval_scenario)
 
     dqn_results, ospf_results, ecmp_results = [], [], []
-
     dqn_fn  = _dqn_action(agent)
     ospf_fn = _ospf_action()
     ecmp_fn = _ecmp_action()
 
     for i in range(n_episodes):
-        # Set seed → inject_traffic() → chụp state
         np.random.seed(i)
-        env.reset()  # inject traffic một lần duy nhất với seed này
+        env.reset()
+        snap = _snap(env)
 
-        snap = _snap(env)  # chụp network state
-
-        # DQN trên frozen state
         _restore(env, snap)
         dqn_res = _run_frozen(env, dqn_fn)
 
-        # OSPF trên CÙNG frozen state
         _restore(env, snap)
         ospf_res = _run_frozen(env, ospf_fn)
 
-        # ECMP trên CÙNG frozen state
         _restore(env, snap)
         ecmp_res = _run_frozen(env, ecmp_fn)
 
@@ -572,19 +589,25 @@ def compare_methods(scenario: str, n_episodes: int = 200,
         ospf_results.append(ospf_res)
         ecmp_results.append(ecmp_res)
 
-    # Summarize
     def _summarize(results):
         delays      = [r['total_delay'] for r in results]
         paths       = [r['path_str'] for r in results]
         throughputs = [r.get('throughput', 0.0) for r in results]
         losses      = [r.get('packet_loss', 0.0) for r in results]
         
-        path_cnt    = Counter(paths)
-        valid       = [d for d in delays if d > 0]
+        path_cnt = Counter(paths)
+        valid    = [d for d in delays if d > 0]
+        
+        # MỚI: thêm CI95 cho confidence interval
+        ci95 = 0.0
+        if len(valid) > 1:
+            std  = np.std(valid, ddof=1)
+            ci95 = 1.96 * std / np.sqrt(len(valid))
         
         return {
             'avg_delay'       : float(np.mean(valid)) if valid else 0.0,
             'std_delay'       : float(np.std(valid)) if valid else 0.0,
+            'ci95_delay'      : float(ci95),
             'min_delay'       : float(np.min(valid)) if valid else 0.0,
             'max_delay'       : float(np.max(valid)) if valid else 0.0,
             'avg_throughput'  : float(np.mean(throughputs)) if throughputs else 0.0,
@@ -596,28 +619,145 @@ def compare_methods(scenario: str, n_episodes: int = 200,
             'all_losses'      : losses,
             'path_counts'     : path_cnt,
             'most_common_path': path_cnt.most_common(1)[0][0] if path_cnt else '',
+            'path_diversity'  : len(path_cnt),  # MỚI: số unique paths
         }
 
     summary = {
-        'scenario': scenario,
-        'dqn'     : _summarize(dqn_results),
-        'ospf'    : _summarize(ospf_results),
-        'ecmp'    : _summarize(ecmp_results),
+        'scenario'  : scenario,
+        'eval_mode' : eval_mode,
+        'eval_scenario': eval_scenario,
+        'dqn'       : _summarize(dqn_results),
+        'ospf'      : _summarize(ospf_results),
+        'ecmp'      : _summarize(ecmp_results),
     }
 
     _print_table(summary)
-    _save_simulation_logs(summary, ts=_RUN_TS)
-
+    _save_simulation_logs(summary, ts=_RUN_TS, eval_mode=eval_mode)
     return summary
 
 
+# ══════════════════════════════════════════════════════════════
+# REPLACE: _save_simulation_logs — thêm eval_mode vào tên file
+# ══════════════════════════════════════════════════════════════
+
+def _save_simulation_logs(summary: dict, ts: str = None, eval_mode: str = 'deterministic'):
+    if ts is None:
+        ts = _RUN_TS
+
+    sc = summary['scenario']
+    os.makedirs('logs/simulation', exist_ok=True)
+
+    # KEY CHANGE: thêm eval_mode vào filename
+    csv_path = f'logs/simulation/{sc}_{eval_mode}_{ts}_episodes.csv'
+    
+    with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=[
+            'episode', 'method', 'path', 'n_hops',
+            'total_delay_ms', 'throughput_mbps', 'packet_loss_pct', 
+            'valid', 'scenario', 'eval_mode', 'platform', 'timestamp'
+        ])
+        writer.writeheader()
+
+        n_eps = len(summary['dqn']['all_delays'])
+        for i in range(n_eps):
+            ts_ep = datetime.now().isoformat()
+            
+            for method, key in [('DQN', 'dqn'), ('OSPF', 'ospf'), ('ECMP', 'ecmp')]:
+                delay = summary[key]['all_delays'][i]
+                tput  = summary[key]['all_throughputs'][i]
+                loss  = summary[key]['all_losses'][i]
+                path  = summary[key]['all_paths'][i]
+                
+                n_hops = len(path.split(' → ')) - 1 if path else 0
+                writer.writerow({
+                    'episode'        : i + 1,
+                    'method'         : method,
+                    'path'           : path,
+                    'n_hops'         : n_hops,
+                    'total_delay_ms' : round(float(delay), 3),
+                    'throughput_mbps': round(float(tput), 3),
+                    'packet_loss_pct': round(float(loss)*100, 2),
+                    'valid'          : 1 if delay > 0 else 0,
+                    'scenario'       : sc,
+                    'eval_mode'      : eval_mode,
+                    'platform'       : 'simulation',
+                    'timestamp'      : ts_ep,
+                })
+
+    json_path = f'logs/simulation/{sc}_{eval_mode}_{ts}_summary.json'
+
+    def _make_stats(delays, throughputs, losses, most_common_path):
+        valid = [d for d in delays if d > 0]
+        n = len(valid)
+        std  = float(np.std(valid, ddof=1)) if n > 1 else 0.0
+        ci95 = 1.96 * std / np.sqrt(n) if n > 0 else 0.0
+        return {
+            'n_valid'  : n,
+            'n_total'  : len(delays),
+            'mean'     : round(float(np.mean(valid)), 3)   if valid else None,
+            'std'      : round(std, 3),
+            'min'      : round(float(min(valid)), 3)        if valid else None,
+            'max'      : round(float(max(valid)), 3)        if valid else None,
+            'median'   : round(float(np.median(valid)), 3) if valid else None,
+            'ci95'     : round(ci95, 3),
+            'mean_tput': round(float(np.mean(throughputs)), 3) if throughputs else None,
+            'mean_loss': round(float(np.mean(losses)), 4) if losses else None,
+            'top_path' : most_common_path,
+            'all'      : [round(d, 3) for d in delays],
+            'all_tputs': [round(t, 3) for t in throughputs],
+            'all_losses':[round(l, 4) for l in losses],
+        }
+
+    dqn_s  = _make_stats(summary['dqn']['all_delays'], summary['dqn']['all_throughputs'], 
+                         summary['dqn']['all_losses'], summary['dqn']['most_common_path'])
+    ospf_s = _make_stats(summary['ospf']['all_delays'], summary['ospf']['all_throughputs'], 
+                         summary['ospf']['all_losses'], summary['ospf']['most_common_path'])
+    ecmp_s = _make_stats(summary['ecmp']['all_delays'], summary['ecmp']['all_throughputs'], 
+                         summary['ecmp']['all_losses'], summary['ecmp']['most_common_path'])
+
+    imp_ospf = None
+    if dqn_s['mean'] and ospf_s['mean'] and ospf_s['mean'] > 0:
+        imp_ospf = round((ospf_s['mean'] - dqn_s['mean']) / ospf_s['mean'] * 100, 2)
+
+    imp_ecmp = None
+    if dqn_s['mean'] and ecmp_s['mean'] and ecmp_s['mean'] > 0:
+        imp_ecmp = round((ecmp_s['mean'] - dqn_s['mean']) / ecmp_s['mean'] * 100, 2)
+
+    json_data = {
+        'scenario'              : sc,
+        'eval_mode'             : eval_mode,
+        'eval_scenario'         : summary.get('eval_scenario', sc),
+        'platform'              : 'simulation',
+        'timestamp'             : ts,
+        'n_episodes'            : len(summary['dqn']['all_delays']),
+        'start_time'            : datetime.now().isoformat(),
+        'dqn'                   : {**dqn_s, 'path_diversity': summary['dqn']['path_diversity']},
+        'ospf'                  : {**ospf_s, 'path_diversity': summary['ospf']['path_diversity']},
+        'ecmp'                  : {**ecmp_s, 'path_diversity': summary['ecmp']['path_diversity']},
+        'improvement_pct_ospf'  : imp_ospf,
+        'improvement_pct_ecmp'  : imp_ecmp,
+    }
+
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(json_data, f, indent=2, ensure_ascii=False)
+
+    logger.info(f"  [Log] Episodes → {csv_path}")
+    logger.info(f"  [Log] Summary  → {json_path}")
+
+
+# ══════════════════════════════════════════════════════════════
+# REPLACE: _print_table — show eval_mode trong header
+# ══════════════════════════════════════════════════════════════
+
 def _print_table(s: dict):
-    sc = s['scenario']
-    logger.info(f"\n{'='*65}")
-    logger.info(f"  Kết quả so sánh — Scenario: {sc}")
-    logger.info(f"{'='*65}")
+    sc        = s['scenario']
+    eval_mode = s.get('eval_mode', 'deterministic')
+    
+    logger.info(f"\n{'='*68}")
+    logger.info(f"  Kết quả — Scenario: {sc} | Mode: {eval_mode.upper()}")
+    logger.info(f"{'='*68}")
     logger.info(f"  {'Metric':<25} {'DQN':>10} {'OSPF':>10} {'ECMP':>10}")
-    logger.info(f"  {'-'*57}")
+    logger.info(f"  {'-'*60}")
 
     for label, key, fmt_str in [
         ('Avg total delay (ms)', 'avg_delay', '{:>10.3f}'),
@@ -627,10 +767,11 @@ def _print_table(s: dict):
         ('Avg throughput (Mbps)','avg_throughput', '{:>10.3f}'),
         ('Avg packet loss (%)',  'avg_loss_pct', '{:>10.3f}'),
         ('Success rate (%)',     'success_rate', '{:>10.1f}'),
+        ('Path diversity',       'path_diversity', '{:>10d}'),  # MỚI
     ]:
         dv, ov, ev = s['dqn'][key], s['ospf'][key], s['ecmp'][key]
         
-        if key in ('avg_throughput', 'success_rate'):
+        if key in ('avg_throughput', 'success_rate', 'path_diversity'):
             better = (dv >= ov)
         else:
             better = (dv <= ov)
@@ -659,15 +800,65 @@ def _print_table(s: dict):
     if o_tp > 0:
         logger.info(f"  [T-Put] DQN vs OSPF: {(d_tp-o_tp)/o_tp*100:+.1f}%  "
                     f"({'tốt hơn' if d_tp > o_tp else 'kém hơn'})")
-    logger.info(f"{'='*65}")
+    logger.info(f"{'='*68}")
 
 
+def _print_comparison_table(all_results: dict):
+    """
+    MỚI: Print side-by-side comparison của 2 eval modes.
+    Đây là TABLE QUAN TRỌNG NHẤT cho paper.
+    """
+    logger.info(f"\n{'='*78}")
+    logger.info("  SIDE-BY-SIDE COMPARISON — DETERMINISTIC vs STOCHASTIC EVAL")
+    logger.info(f"{'='*78}")
+    logger.info(f"  {'Scenario':<20} {'Mode':<14} {'DQN':>10} {'OSPF':>10} {'Improv.':>10}")
+    logger.info(f"  {'-'*68}")
+    
+    det_results = {s['scenario']: s for s in all_results.get('deterministic', [])}
+    sto_results = {s['scenario']: s for s in all_results.get('stochastic', [])}
+    
+    for sc in det_results.keys():
+        det = det_results[sc]
+        sto = sto_results.get(sc)
+        
+        det_dqn  = det['dqn']['avg_delay']
+        det_ospf = det['ospf']['avg_delay']
+        det_imp  = (det_ospf - det_dqn) / det_ospf * 100 if det_ospf > 0 else 0
+        
+        logger.info(f"  {sc:<20} {'deterministic':<14} {det_dqn:>9.2f} {det_ospf:>9.2f} {det_imp:>+9.1f}%")
+        
+        if sto:
+            sto_dqn  = sto['dqn']['avg_delay']
+            sto_ospf = sto['ospf']['avg_delay']
+            sto_imp  = (sto_ospf - sto_dqn) / sto_ospf * 100 if sto_ospf > 0 else 0
+            
+            logger.info(f"  {'':<20} {'stochastic':<14} {sto_dqn:>9.2f} {sto_ospf:>9.2f} {sto_imp:>+9.1f}%")
+            
+            # Generalization gap
+            gap = det_imp - sto_imp
+            marker = "✓ generalizes well" if abs(gap) < 10 else "⚠ generalization gap"
+            logger.info(f"  {'':<20} {'gap':<14} {'':<9} {'':<9} {gap:>+9.1f}% {marker}")
+        
+        logger.info(f"  {'-'*68}")
+    
+    logger.info(f"{'='*78}")
 # ══════════════════════════════════════════════════════════════
 # Main
 # ══════════════════════════════════════════════════════════════
 
+# training/evaluate.py — REPLACE __main__ block
+
 if __name__ == '__main__':
-    # ── Setup logger → logs/simulation/ ──────────────────────────
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Evaluation — DQN vs OSPF vs ECMP')
+    parser.add_argument('--mode', type=str, default='both',
+                        choices=['deterministic', 'stochastic', 'both'],
+                        help='Evaluation mode: deterministic (fixed E1), stochastic (random), or both')
+    parser.add_argument('--episodes', type=int, default=200)
+    parser.add_argument('--config', type=str, default='config/default.yaml')
+    args = parser.parse_args()
+    
     os.makedirs('logs/simulation', exist_ok=True)
     os.makedirs('results/simulation', exist_ok=True)
 
@@ -681,31 +872,56 @@ if __name__ == '__main__':
         'high_load',
     ]
 
-    logger.info("\n" + "="*65)
-    logger.info("  EVALUATION — So sánh DQN vs OSPF (B1) vs ECMP (B2)")
-    logger.info("  Config: config/default.yaml")
+    # Determine which modes to run
+    if args.mode == 'both':
+        modes = ['deterministic', 'stochastic']
+    else:
+        modes = [args.mode]
+    
+    logger.info("\n" + "="*68)
+    logger.info("  EVALUATION — DQN vs OSPF (B1) vs ECMP (B2)")
+    logger.info(f"  Modes : {modes}")
+    logger.info(f"  Episodes per scenario: {args.episodes}")
     logger.info(f"  Log   : {log_path}")
-    logger.info("="*65)
+    logger.info("="*68)
+    
+    all_results = {}  # {mode: [summaries]}
+    
+    for mode in modes:
+        logger.info(f"\n{'#'*68}")
+        logger.info(f"#  EVALUATION MODE: {mode.upper()}")
+        logger.info(f"#  {'Fixed E1 congestion' if mode == 'deterministic' else 'Random congested edge per episode'}")
+        logger.info(f"{'#'*68}")
+        
+        mode_summaries = []
+        for sc in scenarios:
+            summary = compare_methods(sc, n_episodes=args.episodes, 
+                                      config_path=args.config,
+                                      eval_mode=mode)
+            if summary:
+                mode_summaries.append(summary)
+        
+        all_results[mode] = mode_summaries
 
-    all_summaries = []
-    for sc in scenarios:
-        summary = compare_methods(sc, n_episodes=200)
-        if summary:
-            all_summaries.append(summary)
-
-    if not all_summaries:
-        logger.info("\n[!] Không có kết quả. Train model trước:")
-        logger.info("    python training/train.py")
-        sys.exit(0)
-
-    # ── Vẽ đồ thị → results/simulation/ ─────────────────────────
-    logger.info(f"\nVẽ biểu đồ từ {len(all_summaries)} scenarios...")
-    try:
-        from utils.visualize import run_all_visualizations
-        run_all_visualizations(all_summaries, save_dir='results/simulation')
-    except Exception as e:
-        logger.info(f"[Visualize] Lỗi: {e}")
+    # Print comparison table if both modes
+    if len(modes) == 2:
+        _print_comparison_table(all_results)
+    
+    # Visualizations
+    for mode, summaries in all_results.items():
+        if not summaries:
+            continue
+        try:
+            from utils.visualize import run_all_visualizations
+            save_dir = f'results/simulation/{mode}'
+            os.makedirs(save_dir, exist_ok=True)
+            run_all_visualizations(summaries, save_dir=save_dir)
+            logger.info(f"\n[Visualize {mode}] → {save_dir}")
+        except Exception as e:
+            logger.info(f"[Visualize {mode}] Lỗi: {e}")
 
     logger.info("\n✅ Evaluation hoàn thành!")
     logger.info(f"   Logs    → logs/simulation/")
     logger.info(f"   Đồ thị → results/simulation/")
+
+

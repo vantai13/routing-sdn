@@ -1,0 +1,279 @@
+
+============================================================
+  Training v3 — Softmax + Adaptive Diversity Monitor
+  Config  : config/default.yaml
+  Episodes: 18000
+  Monitor : check every 500 eps
+  Collapse threshold: 65%
+  Boost factor: 2.5× (T_max=0.5)
+============================================================
+
+
+  ▶ Phase1:Foundation: Train normal — agent học đến đích cơ bản
+    T=2.000, H_coef=0.0300
+Ep   200/18000 | Phase1:Foundation      | Reward:   10.49 | Success: 100.0% | Loss: -0.0053 | T=1.884 | H=0.0256 | Buffer:    901
+Ep   400/18000 | Phase1:Foundation      | Reward:   11.46 | Success: 100.0% | Loss: -0.0440 | T=1.774 | H=0.0218 | Buffer:   1714
+  [Diversity ep500] first-hop: {'E1': 30, 'E2': 10, 'E3': 10} | top=60% | unique=3
+  [Q@SRC] E1=10.23 | E2=10.17 | E3=9.97
+  ✅ Good diversity — no boost needed
+Ep   600/18000 | Phase1:Foundation      | Reward:   11.08 | Success: 100.0% | Loss: -0.0488 | T=1.670 | H=0.0186 | Buffer:   2560
+Ep   800/18000 | Phase1:Foundation      | Reward:   11.17 | Success: 100.0% | Loss: -0.0420 | T=1.573 | H=0.0158 | Buffer:   3399
+Ep  1000/18000 | Phase1:Foundation      | Reward:   11.16 | Success: 100.0% | Loss: -0.0358 | T=1.482 | H=0.0135 | Buffer:   4241
+  [Diversity ep1000] first-hop: {'E1': 39, 'E2': 4, 'E3': 7} | top=78% | unique=3
+  [Q@SRC] E1=10.26 | E2=10.13 | E3=10.07
+  🔥 COLLAPSE DETECTED — top=78% (threshold=65%)
+  → Boost T: 1.482 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep1800
+Ep  1200/18000 | Phase1:Foundation      | Reward:   11.64 | Success: 100.0% | Loss: -0.0669 | T=0.471 | H=0.0256 | Buffer:   5044
+Ep  1400/18000 | Phase1:Foundation      | Reward:   11.71 | Success: 100.0% | Loss: -0.0575 | T=0.443 | H=0.0218 | Buffer:   5844
+  [Diversity ep1500] first-hop: {'E1': 40, 'E2': 4, 'E3': 6} | top=80% | unique=3
+  [Q@SRC] E1=10.21 | E2=10.11 | E3=10.05
+  ⏳ Cooldown (300 eps remaining)
+Ep  1600/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0490 | T=0.418 | H=0.0186 | Buffer:   6645
+Ep  1800/18000 | Phase1:Foundation      | Reward:   11.73 | Success: 100.0% | Loss: -0.0417 | T=0.393 | H=0.0158 | Buffer:   7445
+Ep  2000/18000 | Phase1:Foundation      | Reward:   11.77 | Success: 100.0% | Loss: -0.0355 | T=0.370 | H=0.0135 | Buffer:   8245
+  [Diversity ep2000] first-hop: {'E1': 40, 'E2': 3, 'E3': 7} | top=80% | unique=3
+  [Q@SRC] E1=10.28 | E2=10.14 | E3=10.12
+  🔥 COLLAPSE DETECTED — top=80% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep2800
+Ep  2200/18000 | Phase1:Foundation      | Reward:   11.72 | Success: 100.0% | Loss: -0.0676 | T=0.471 | H=0.0256 | Buffer:   9048
+Ep  2400/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0576 | T=0.443 | H=0.0218 | Buffer:   9848
+  [Diversity ep2500] first-hop: {'E1': 41, 'E2': 2, 'E3': 7} | top=82% | unique=3
+  [Q@SRC] E1=10.25 | E2=10.16 | E3=10.16
+  ⏳ Cooldown (300 eps remaining)
+Ep  2600/18000 | Phase1:Foundation      | Reward:   11.77 | Success: 100.0% | Loss: -0.0490 | T=0.418 | H=0.0186 | Buffer:  10649
+Ep  2800/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0418 | T=0.393 | H=0.0158 | Buffer:  11449
+Ep  3000/18000 | Phase1:Foundation      | Reward:   11.76 | Success: 100.0% | Loss: -0.0356 | T=0.370 | H=0.0135 | Buffer:  12249
+  [Diversity ep3000] first-hop: {'E1': 37, 'E2': 7, 'E3': 6} | top=74% | unique=3
+  [Q@SRC] E1=10.18 | E2=10.12 | E3=10.05
+  🔥 COLLAPSE DETECTED — top=74% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep3800
+Ep  3200/18000 | Phase1:Foundation      | Reward:   11.70 | Success: 100.0% | Loss: -0.0677 | T=0.471 | H=0.0256 | Buffer:  13052
+Ep  3400/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0577 | T=0.443 | H=0.0218 | Buffer:  13852
+  [Diversity ep3500] first-hop: {'E1': 47, 'E2': 1, 'E3': 2} | top=94% | unique=3
+  [Q@SRC] E1=10.27 | E2=10.14 | E3=10.10
+  ⏳ Cooldown (300 eps remaining)
+Ep  3600/18000 | Phase1:Foundation      | Reward:   11.77 | Success: 100.0% | Loss: -0.0491 | T=0.418 | H=0.0186 | Buffer:  14652
+Ep  3800/18000 | Phase1:Foundation      | Reward:   11.75 | Success: 100.0% | Loss: -0.0418 | T=0.393 | H=0.0158 | Buffer:  15453
+Ep  4000/18000 | Phase1:Foundation      | Reward:   11.73 | Success: 100.0% | Loss: -0.0356 | T=0.370 | H=0.0135 | Buffer:  16253
+  [Diversity ep4000] first-hop: {'E1': 46, 'E2': 1, 'E3': 3} | top=92% | unique=3
+  [Q@SRC] E1=10.28 | E2=10.17 | E3=10.17
+  🔥 COLLAPSE DETECTED — top=92% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep4800
+Ep  4200/18000 | Phase1:Foundation      | Reward:   11.71 | Success: 100.0% | Loss: -0.0678 | T=0.471 | H=0.0256 | Buffer:  17056
+Ep  4400/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0577 | T=0.443 | H=0.0218 | Buffer:  17856
+  [Diversity ep4500] first-hop: {'E1': 43, 'E2': 5, 'E3': 2} | top=86% | unique=3
+  [Q@SRC] E1=10.22 | E2=10.13 | E3=10.10
+  ⏳ Cooldown (300 eps remaining)
+Ep  4600/18000 | Phase1:Foundation      | Reward:   11.77 | Success: 100.0% | Loss: -0.0492 | T=0.418 | H=0.0186 | Buffer:  18656
+Ep  4800/18000 | Phase1:Foundation      | Reward:   11.75 | Success: 100.0% | Loss: -0.0418 | T=0.393 | H=0.0158 | Buffer:  19457
+Ep  5000/18000 | Phase1:Foundation      | Reward:   11.73 | Success: 100.0% | Loss: -0.0356 | T=0.370 | H=0.0135 | Buffer:  20257
+  [Diversity ep5000] first-hop: {'E1': 45, 'E2': 4, 'E3': 1} | top=90% | unique=3
+  [Q@SRC] E1=10.23 | E2=10.14 | E3=10.11
+  🔥 COLLAPSE DETECTED — top=90% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep5800
+Ep  5200/18000 | Phase1:Foundation      | Reward:   11.71 | Success: 100.0% | Loss: -0.0678 | T=0.471 | H=0.0256 | Buffer:  21060
+Ep  5400/18000 | Phase1:Foundation      | Reward:   11.74 | Success: 100.0% | Loss: -0.0577 | T=0.443 | H=0.0218 | Buffer:  21860
+
+  ▶ Phase2:Awareness: + bottleneck — agent bắt đầu thấy congestion
+    T=0.443, H_coef=0.0218
+  [Diversity ep5500] first-hop: {'E1': 22, 'E2': 11, 'E3': 17} | top=44% | unique=3
+  [Q@SRC] E1=9.55 | E2=9.52 | E3=9.62
+  ⏳ Cooldown (300 eps remaining)
+Ep  5600/18000 | Phase2:Awareness       | Reward:   11.26 | Success: 100.0% | Loss: -0.0490 | T=0.418 | H=0.0186 | Buffer:  22668
+Ep  5800/18000 | Phase2:Awareness       | Reward:   11.60 | Success: 100.0% | Loss: -0.0417 | T=0.393 | H=0.0158 | Buffer:  23470
+Ep  6000/18000 | Phase2:Awareness       | Reward:   11.67 | Success: 100.0% | Loss: -0.0355 | T=0.370 | H=0.0135 | Buffer:  24271
+  [Diversity ep6000] first-hop: {'E1': 38, 'E2': 11, 'E3': 1} | top=76% | unique=3
+  [Q@SRC] E1=10.25 | E2=10.18 | E3=10.14
+  🔥 COLLAPSE DETECTED — top=76% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep6800
+Ep  6200/18000 | Phase2:Awareness       | Reward:   11.54 | Success: 100.0% | Loss: -0.0677 | T=0.471 | H=0.0256 | Buffer:  25075
+Ep  6400/18000 | Phase2:Awareness       | Reward:   11.53 | Success: 100.0% | Loss: -0.0576 | T=0.443 | H=0.0218 | Buffer:  25881
+  [Diversity ep6500] first-hop: {'E1': 44, 'E2': 5, 'E3': 1} | top=88% | unique=3
+  [Q@SRC] E1=10.20 | E2=10.11 | E3=10.08
+  ⏳ Cooldown (300 eps remaining)
+Ep  6600/18000 | Phase2:Awareness       | Reward:   11.63 | Success: 100.0% | Loss: -0.0490 | T=0.418 | H=0.0186 | Buffer:  26683
+Ep  6800/18000 | Phase2:Awareness       | Reward:   11.60 | Success: 100.0% | Loss: -0.0417 | T=0.393 | H=0.0158 | Buffer:  27483
+Ep  7000/18000 | Phase2:Awareness       | Reward:   11.55 | Success: 100.0% | Loss: -0.0355 | T=0.370 | H=0.0135 | Buffer:  28283
+  [Diversity ep7000] first-hop: {'E1': 48, 'E2': 1, 'E3': 1} | top=96% | unique=3
+  [Q@SRC] E1=10.22 | E2=10.08 | E3=10.07
+  🔥 COLLAPSE DETECTED — top=96% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep7800
+Ep  7200/18000 | Phase2:Awareness       | Reward:   11.43 | Success: 100.0% | Loss: -0.0674 | T=0.471 | H=0.0256 | Buffer:  29091
+Ep  7400/18000 | Phase2:Awareness       | Reward:   11.34 | Success: 100.0% | Loss: -0.0573 | T=0.443 | H=0.0218 | Buffer:  29904
+  [Diversity ep7500] first-hop: {'E1': 25, 'E2': 12, 'E3': 13} | top=50% | unique=3
+  [Q@SRC] E1=9.35 | E2=9.10 | E3=9.59
+  ⏳ Cooldown (300 eps remaining)
+Ep  7600/18000 | Phase2:Awareness       | Reward:   11.47 | Success: 100.0% | Loss: -0.0488 | T=0.418 | H=0.0186 | Buffer:  30709
+Ep  7800/18000 | Phase2:Awareness       | Reward:   11.50 | Success: 100.0% | Loss: -0.0417 | T=0.393 | H=0.0158 | Buffer:  31509
+Ep  8000/18000 | Phase2:Awareness       | Reward:   11.41 | Success: 100.0% | Loss: -0.0355 | T=0.370 | H=0.0135 | Buffer:  32309
+  [Diversity ep8000] first-hop: {'E1': 47, 'E2': 1, 'E3': 2} | top=94% | unique=3
+  [Q@SRC] E1=10.11 | E2=9.99 | E3=10.01
+  🔥 COLLAPSE DETECTED — top=94% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0135 → 0.0300
+  → Cooldown until ep8800
+Ep  8200/18000 | Phase2:Awareness       | Reward:   11.11 | Success: 100.0% | Loss: -0.0674 | T=0.471 | H=0.0256 | Buffer:  33126
+Ep  8400/18000 | Phase2:Awareness       | Reward:   11.09 | Success: 100.0% | Loss: -0.0572 | T=0.443 | H=0.0218 | Buffer:  33947
+  [Diversity ep8500] first-hop: {'E1': 25, 'E2': 9, 'E3': 16} | top=50% | unique=3
+  [Q@SRC] E1=9.09 | E2=8.76 | E3=9.33
+  ⏳ Cooldown (300 eps remaining)
+Ep  8600/18000 | Phase2:Awareness       | Reward:   11.27 | Success: 100.0% | Loss: -0.0485 | T=0.418 | H=0.0186 | Buffer:  34758
+Ep  8800/18000 | Phase2:Awareness       | Reward:   11.42 | Success: 100.0% | Loss: -0.0415 | T=0.393 | H=0.0158 | Buffer:  35560
+Ep  9000/18000 | Phase2:Awareness       | Reward:   11.40 | Success: 100.0% | Loss: -0.0354 | T=0.370 | H=0.0135 | Buffer:  36361
+  [Diversity ep9000] first-hop: {'E1': 25, 'E2': 9, 'E3': 16} | top=50% | unique=3
+  [Q@SRC] E1=8.97 | E2=9.01 | E3=9.51
+  ✅ Good diversity — no boost needed
+
+  ▶ Phase3:Adaptation: + congestion_top — multi-path congestion
+    T=0.370, H_coef=0.0135
+Ep  9200/18000 | Phase3:Adaptation      | Reward:   10.71 | Success: 100.0% | Loss: -0.0300 | T=0.349 | H=0.0115 | Buffer:  37172
+Ep  9400/18000 | Phase3:Adaptation      | Reward:   10.71 | Success: 100.0% | Loss: -0.0254 | T=0.329 | H=0.0098 | Buffer:  37983
+  [Diversity ep9500] first-hop: {'E1': 25, 'E2': 10, 'E3': 15} | top=50% | unique=3
+  [Q@SRC] E1=8.80 | E2=9.12 | E3=9.55
+  ✅ Good diversity — no boost needed
+Ep  9600/18000 | Phase3:Adaptation      | Reward:   11.04 | Success: 100.0% | Loss: -0.0215 | T=0.309 | H=0.0083 | Buffer:  38787
+Ep  9800/18000 | Phase3:Adaptation      | Reward:   11.17 | Success: 100.0% | Loss: -0.0183 | T=0.291 | H=0.0071 | Buffer:  39589
+Ep 10000/18000 | Phase3:Adaptation      | Reward:   11.15 | Success: 100.0% | Loss: -0.0155 | T=0.274 | H=0.0061 | Buffer:  40390
+  [Diversity ep10000] first-hop: {'E1': 35, 'E2': 12, 'E3': 3} | top=70% | unique=3
+  [Q@SRC] E1=9.49 | E2=9.26 | E3=9.20
+  🔥 COLLAPSE DETECTED — top=70% (threshold=65%)
+  → Boost T: 0.274 → 0.500 (×2.5)
+  → Boost H: 0.0061 → 0.0151
+  → Cooldown until ep10800
+Ep 10200/18000 | Phase3:Adaptation      | Reward:   10.97 | Success: 100.0% | Loss: -0.0337 | T=0.471 | H=0.0129 | Buffer:  41195
+Ep 10400/18000 | Phase3:Adaptation      | Reward:   11.06 | Success: 100.0% | Loss: -0.0286 | T=0.443 | H=0.0110 | Buffer:  41998
+  [Diversity ep10500] first-hop: {'E1': 28, 'E2': 16, 'E3': 6} | top=56% | unique=3
+  [Q@SRC] E1=9.41 | E2=9.19 | E3=9.19
+  ⏳ Cooldown (300 eps remaining)
+Ep 10600/18000 | Phase3:Adaptation      | Reward:   11.04 | Success: 100.0% | Loss: -0.0243 | T=0.418 | H=0.0094 | Buffer:  42801
+Ep 10800/18000 | Phase3:Adaptation      | Reward:   11.02 | Success: 100.0% | Loss: -0.0206 | T=0.393 | H=0.0080 | Buffer:  43602
+Ep 11000/18000 | Phase3:Adaptation      | Reward:   11.17 | Success: 100.0% | Loss: -0.0175 | T=0.370 | H=0.0068 | Buffer:  44402
+  [Diversity ep11000] first-hop: {'E1': 16, 'E2': 16, 'E3': 18} | top=36% | unique=3
+  [Q@SRC] E1=8.35 | E2=8.40 | E3=8.12
+  ✅ Good diversity — no boost needed
+Ep 11200/18000 | Phase3:Adaptation      | Reward:   11.26 | Success: 100.0% | Loss: -0.0148 | T=0.349 | H=0.0058 | Buffer:  45202
+Ep 11400/18000 | Phase3:Adaptation      | Reward:   11.14 | Success: 100.0% | Loss: -0.0126 | T=0.329 | H=0.0050 | Buffer:  46008
+  [Diversity ep11500] first-hop: {'E1': 35, 'E2': 10, 'E3': 5} | top=70% | unique=3
+  [Q@SRC] E1=9.43 | E2=8.87 | E3=8.87
+  🔥 COLLAPSE DETECTED — top=70% (threshold=65%)
+  → Boost T: 0.319 → 0.500 (×2.5)
+  → Boost H: 0.0050 → 0.0125
+  → Cooldown until ep12300
+Ep 11600/18000 | Phase3:Adaptation      | Reward:   11.16 | Success: 100.0% | Loss: -0.0203 | T=0.485 | H=0.0115 | Buffer:  46813
+Ep 11800/18000 | Phase3:Adaptation      | Reward:   11.00 | Success: 100.0% | Loss: -0.0256 | T=0.457 | H=0.0098 | Buffer:  47616
+Ep 12000/18000 | Phase3:Adaptation      | Reward:   11.19 | Success: 100.0% | Loss: -0.0218 | T=0.430 | H=0.0084 | Buffer:  48416
+  [Diversity ep12000] first-hop: {'E1': 25, 'E2': 17, 'E3': 8} | top=50% | unique=3
+  [Q@SRC] E1=8.61 | E2=8.96 | E3=9.28
+  ⏳ Cooldown (300 eps remaining)
+Ep 12200/18000 | Phase3:Adaptation      | Reward:   11.18 | Success: 100.0% | Loss: -0.0185 | T=0.405 | H=0.0071 | Buffer:  49219
+Ep 12400/18000 | Phase3:Adaptation      | Reward:   11.13 | Success: 100.0% | Loss: -0.0157 | T=0.382 | H=0.0061 | Buffer:  50021
+  [Diversity ep12500] first-hop: {'E1': 25, 'E2': 23, 'E3': 2} | top=50% | unique=3
+  [Q@SRC] E1=8.77 | E2=9.29 | E3=9.30
+  ✅ Good diversity — no boost needed
+Ep 12600/18000 | Phase3:Adaptation      | Reward:   11.24 | Success: 100.0% | Loss: -0.0133 | T=0.359 | H=0.0052 | Buffer:  50822
+
+  ▶ Phase4:Resilience: + link_failure — agent học fail recovery
+    T=0.359, H_coef=0.0052
+Ep 12800/18000 | Phase4:Resilience      | Reward:   11.39 | Success: 100.0% | Loss: -0.0118 | T=0.339 | H=0.0050 | Buffer:  51622
+Ep 13000/18000 | Phase4:Resilience      | Reward:   11.36 | Success: 100.0% | Loss: -0.0118 | T=0.319 | H=0.0050 | Buffer:  52425
+  [Diversity ep13000] first-hop: {'E1': 41, 'E2': 8, 'E3': 1} | top=82% | unique=3
+  [Q@SRC] E1=9.90 | E2=9.95 | E3=9.70
+  🔥 COLLAPSE DETECTED — top=82% (threshold=65%)
+  → Boost T: 0.319 → 0.500 (×2.5)
+  → Boost H: 0.0050 → 0.0125
+  → Cooldown until ep13800
+Ep 13200/18000 | Phase4:Resilience      | Reward:   10.93 | Success: 100.0% | Loss: -0.0278 | T=0.471 | H=0.0107 | Buffer:  53231
+Ep 13400/18000 | Phase4:Resilience      | Reward:   11.14 | Success: 100.0% | Loss: -0.0236 | T=0.443 | H=0.0091 | Buffer:  54034
+  [Diversity ep13500] first-hop: {'E1': 33, 'E2': 8, 'E3': 9} | top=66% | unique=3
+  [Q@SRC] E1=9.44 | E2=8.66 | E3=9.02
+  ⏳ Cooldown (300 eps remaining)
+Ep 13600/18000 | Phase4:Resilience      | Reward:   11.22 | Success: 100.0% | Loss: -0.0201 | T=0.418 | H=0.0077 | Buffer:  54838
+Ep 13800/18000 | Phase4:Resilience      | Reward:   11.33 | Success: 100.0% | Loss: -0.0170 | T=0.393 | H=0.0066 | Buffer:  55638
+Ep 14000/18000 | Phase4:Resilience      | Reward:   11.29 | Success: 100.0% | Loss: -0.0144 | T=0.370 | H=0.0056 | Buffer:  56441
+  [Diversity ep14000] first-hop: {'E1': 42, 'E2': 7, 'E3': 1} | top=84% | unique=3
+  [Q@SRC] E1=9.74 | E2=9.69 | E3=9.54
+  🔥 COLLAPSE DETECTED — top=84% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0056 → 0.0140
+  → Cooldown until ep14800
+Ep 14200/18000 | Phase4:Resilience      | Reward:   11.11 | Success: 100.0% | Loss: -0.0313 | T=0.471 | H=0.0120 | Buffer:  57248
+Ep 14400/18000 | Phase4:Resilience      | Reward:   11.03 | Success: 100.0% | Loss: -0.0266 | T=0.443 | H=0.0102 | Buffer:  58056
+  [Diversity ep14500] first-hop: {'E1': 25, 'E2': 10, 'E3': 15} | top=50% | unique=3
+  [Q@SRC] E1=9.36 | E2=8.77 | E3=8.85
+  ⏳ Cooldown (300 eps remaining)
+Ep 14600/18000 | Phase4:Resilience      | Reward:   11.18 | Success: 100.0% | Loss: -0.0226 | T=0.418 | H=0.0087 | Buffer:  58860
+Ep 14800/18000 | Phase4:Resilience      | Reward:   11.30 | Success: 100.0% | Loss: -0.0192 | T=0.393 | H=0.0074 | Buffer:  59668
+Ep 15000/18000 | Phase4:Resilience      | Reward:   11.25 | Success: 100.0% | Loss: -0.0163 | T=0.370 | H=0.0063 | Buffer:  60477
+  [Diversity ep15000] first-hop: {'E1': 41, 'E2': 4, 'E3': 5} | top=82% | unique=3
+  [Q@SRC] E1=9.66 | E2=9.83 | E3=9.65
+  🔥 COLLAPSE DETECTED — top=82% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0063 → 0.0158
+  → Cooldown until ep15800
+Ep 15200/18000 | Phase4:Resilience      | Reward:   10.64 | Success: 100.0% | Loss: -0.0352 | T=0.471 | H=0.0134 | Buffer:  61301
+
+  ▶ Phase5:Mastery: All scenarios — agent tổng quát hóa
+    T=0.457, H_coef=0.0124
+Ep 15400/18000 | Phase5:Mastery         | Reward:   10.40 | Success: 100.0% | Loss: -0.0299 | T=0.443 | H=0.0114 | Buffer:  62137
+  [Diversity ep15500] first-hop: {'E1': 47, 'E2': 1, 'E3': 2} | top=94% | unique=3
+  [Q@SRC] E1=10.13 | E2=10.02 | E3=10.03
+  ⏳ Cooldown (300 eps remaining)
+Ep 15600/18000 | Phase5:Mastery         | Reward:   10.69 | Success: 100.0% | Loss: -0.0253 | T=0.418 | H=0.0098 | Buffer:  62966
+Ep 15800/18000 | Phase5:Mastery         | Reward:   10.62 | Success: 100.0% | Loss: -0.0215 | T=0.393 | H=0.0083 | Buffer:  63803
+Ep 16000/18000 | Phase5:Mastery         | Reward:   10.91 | Success: 100.0% | Loss: -0.0183 | T=0.370 | H=0.0071 | Buffer:  64624
+  [Diversity ep16000] first-hop: {'E1': 8, 'E2': 13, 'E3': 29} | top=58% | unique=3
+  [Q@SRC] E1=7.62 | E2=7.71 | E3=7.69
+  ✅ Good diversity — no boost needed
+Ep 16200/18000 | Phase5:Mastery         | Reward:   11.04 | Success: 100.0% | Loss: -0.0155 | T=0.349 | H=0.0060 | Buffer:  65435
+Ep 16400/18000 | Phase5:Mastery         | Reward:   11.09 | Success: 100.0% | Loss: -0.0132 | T=0.329 | H=0.0051 | Buffer:  66241
+  [Diversity ep16500] first-hop: {'E1': 39, 'E2': 6, 'E3': 5} | top=78% | unique=3
+  [Q@SRC] E1=9.29 | E2=9.19 | E3=9.16
+  🔥 COLLAPSE DETECTED — top=78% (threshold=65%)
+  → Boost T: 0.319 → 0.500 (×2.5)
+  → Boost H: 0.0050 → 0.0125
+  → Cooldown until ep17300
+Ep 16600/18000 | Phase5:Mastery         | Reward:   11.13 | Success: 100.0% | Loss: -0.0204 | T=0.485 | H=0.0115 | Buffer:  67048
+Ep 16800/18000 | Phase5:Mastery         | Reward:   11.07 | Success: 100.0% | Loss: -0.0256 | T=0.457 | H=0.0098 | Buffer:  67862
+Ep 17000/18000 | Phase5:Mastery         | Reward:   11.10 | Success: 100.0% | Loss: -0.0218 | T=0.430 | H=0.0084 | Buffer:  68674
+  [Diversity ep17000] first-hop: {'E1': 41, 'E2': 8, 'E3': 1} | top=82% | unique=3
+  [Q@SRC] E1=9.71 | E2=9.82 | E3=9.66
+  ⏳ Cooldown (300 eps remaining)
+Ep 17200/18000 | Phase5:Mastery         | Reward:   10.83 | Success: 100.0% | Loss: -0.0185 | T=0.405 | H=0.0071 | Buffer:  69493
+Ep 17400/18000 | Phase5:Mastery         | Reward:   11.26 | Success: 100.0% | Loss: -0.0157 | T=0.382 | H=0.0061 | Buffer:  70300
+  [Diversity ep17500] first-hop: {'E1': 48, 'E2': 1, 'E3': 1} | top=96% | unique=3
+  [Q@SRC] E1=10.17 | E2=10.07 | E3=9.98
+  🔥 COLLAPSE DETECTED — top=96% (threshold=65%)
+  → Boost T: 0.370 → 0.500 (×2.5)
+  → Boost H: 0.0056 → 0.0140
+  → Cooldown until ep18300
+Ep 17600/18000 | Phase5:Mastery         | Reward:   10.30 | Success: 100.0% | Loss: -0.0233 | T=0.485 | H=0.0130 | Buffer:  71158
+Ep 17800/18000 | Phase5:Mastery         | Reward:    9.62 | Success: 100.0% | Loss: -0.0289 | T=0.457 | H=0.0110 | Buffer:  72038
+Ep 18000/18000 | Phase5:Mastery         | Reward:    9.79 | Success: 100.0% | Loss: -0.0245 | T=0.430 | H=0.0094 | Buffer:  72909
+  [Diversity ep18000] first-hop: {'E1': 37, 'E2': 7, 'E3': 6} | top=74% | unique=3
+  [Q@SRC] E1=9.19 | E2=9.11 | E3=9.10
+  ⏳ Cooldown (300 eps remaining)
+
+[Diversity History] → results/diversity_history_v3.json
+
+✅ Training v3 hoàn thành!
+⏱ Thời gian: 0:16:05.691745
+  T cuối: 0.4303
+  H_coef: 0.00941
+  Total boosts triggered: 15
+  Boost episodes: [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 10000, 11500, 13000, 14000, 15000, 16500, 17500]
+[Train] Biểu đồ lưu tại: results/training_curriculum_v3.png
+[Diversity Plot] → results/diversity_evolution_v3.png

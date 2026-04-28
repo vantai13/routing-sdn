@@ -316,28 +316,171 @@ def _get_phase_name(episode: int, total: int) -> str:
     return "Phase5:Mastery"
 
 
-def train_curriculum_v2(config_path: str = 'config/default.yaml'):
-    """
-    Curriculum Learning v2 — với Softmax Exploration.
+# training/train.py — Thêm/Replace các hàm sau
 
-    KHÁC BIỆT SO VỚI V1:
-    1. Training loop dùng select_action_softmax() thay epsilon-greedy
-    2. Sau mỗi episode: decay_temperature() thay vì chỉ decay_epsilon()
-    3. KHÔNG có consolidation phase (vì nó làm đông cứng policy xấu)
-       Thay vào đó: Phase5 kéo dài hơn với temperature thấp dần = tự nhiên exploit
-    4. Phase transitions: không reset epsilon mà reset temperature
-       (temperature tự nhiên hơn vì không "đột ngột" random 55%)
-    5. Diversity check chi tiết hơn với Q-gap analysis
+# ══════════════════════════════════════════════════════════════
+# MỚI: Diversity Monitor with Cooldown
+# ══════════════════════════════════════════════════════════════
 
-    Tại sao bỏ consolidation phase?
-    Consolidation với ε=0.05 cố định làm 2 điều xấu:
-    - Nếu policy đang tốt (diverse): epsilon lock vào exploit, đủ để maintain
-    - Nếu policy đang xấu (collapsed): không có đủ exploration để fix
-    Với softmax temperature thấp (T=0.2-0.5), agent tự nhiên exploit nhiều
-    mà không cần phase riêng — và vẫn có exploration nhỏ cho diversity.
+class DiversityMonitor:
     """
+    Monitor diversity và trigger temperature/entropy boost khi collapse.
+    
+    Logic:
+    1. Check diversity mỗi `check_every` episodes
+    2. Nếu top_pct > collapse_threshold AND không trong cooldown:
+       - Boost temperature: T_new = min(T_max, T_curr * boost_factor)
+       - Boost entropy_coef: H_new = min(H_max, H_curr * boost_factor)
+       - Set cooldown_until = current_episode + cooldown_episodes
+    3. Trong cooldown: chỉ log, không boost thêm
+    
+    Tại sao cần cooldown?
+    Sau khi boost, agent cần ~500 eps để re-explore và Q-values
+    phân bố lại. Boost liên tục sẽ phá hỏng learning.
+    """
+    
+    def __init__(self, 
+                 collapse_threshold: float = 0.65,
+                 boost_factor: float = 2.5,
+                 cooldown_episodes: int = 800,
+                 T_max: float = 0.5,
+                 H_max: float = 0.03,
+                 check_every: int = 500):
+        self.collapse_threshold = collapse_threshold
+        self.boost_factor = boost_factor
+        self.cooldown_episodes = cooldown_episodes
+        self.T_max = T_max
+        self.H_max = H_max
+        self.check_every = check_every
+        
+        self.cooldown_until = 0
+        self.boost_history = []
+        self.diversity_history = []
+    
+    def should_check(self, episode: int) -> bool:
+        return episode > 0 and episode % self.check_every == 0
+    
+    def check_and_boost(self, episode: int, agent, env, logger) -> dict:
+        """
+        Check diversity và boost nếu cần.
+        Returns: dict với info về kiểm tra và action.
+        """
+        path_counts, top_pct, q_gaps, diversity_ok = \
+            _check_diversity_and_q_gap(env, agent, n_samples=50)
+        
+        result = {
+            'episode': episode,
+            'top_pct': top_pct,
+            'unique': len(path_counts),
+            'q_gaps': q_gaps,
+            'boosted': False,
+            'in_cooldown': episode < self.cooldown_until,
+        }
+        
+        self.diversity_history.append({
+            'episode': episode,
+            'top_pct': top_pct,
+            'first_hops': dict(path_counts),
+        })
+        
+        # Log diversity
+        logger.info(
+            f"  [Diversity ep{episode}] "
+            f"first-hop: {dict(sorted(path_counts.items()))} "
+            f"| top={top_pct:.0f}% | unique={len(path_counts)}"
+        )
+        q_str = " | ".join(f"{k}={v:.2f}" for k, v in sorted(q_gaps.items()))
+        logger.info(f"  [Q@SRC] {q_str}")
+        
+        # Trong cooldown — chỉ log, không boost
+        if episode < self.cooldown_until:
+            remaining = self.cooldown_until - episode
+            logger.info(f"  ⏳ Cooldown ({remaining} eps remaining)")
+            return result
+        
+        # Check collapse condition
+        is_collapsed = (top_pct > self.collapse_threshold * 100) or \
+                       (len(path_counts) < 3)
+        
+        if not is_collapsed:
+            logger.info(f"  ✅ Good diversity — no boost needed")
+            return result
+        
+        # Trigger boost
+        old_T = agent.temperature
+        old_H = agent.entropy_coef
+        
+        new_T = min(self.T_max, old_T * self.boost_factor)
+        new_H = min(self.H_max, old_H * self.boost_factor)
+        
+        agent.temperature = new_T
+        agent.entropy_coef = new_H
+        self.cooldown_until = episode + self.cooldown_episodes
+        
+        result['boosted'] = True
+        result['old_T'] = old_T
+        result['new_T'] = new_T
+        result['old_H'] = old_H
+        result['new_H'] = new_H
+        
+        self.boost_history.append({
+            'episode': episode,
+            'top_pct': top_pct,
+            'T_change': (old_T, new_T),
+            'H_change': (old_H, new_H),
+        })
+        
+        logger.info(
+            f"  🔥 COLLAPSE DETECTED — top={top_pct:.0f}% "
+            f"(threshold={self.collapse_threshold*100:.0f}%)"
+        )
+        logger.info(
+            f"  → Boost T: {old_T:.3f} → {new_T:.3f} "
+            f"(×{self.boost_factor:.1f})"
+        )
+        logger.info(
+            f"  → Boost H: {old_H:.4f} → {new_H:.4f}"
+        )
+        logger.info(
+            f"  → Cooldown until ep{self.cooldown_until}"
+        )
+        
+        return result
+    
+    def get_summary(self) -> dict:
+        """Return summary statistics for paper analysis."""
+        return {
+            'n_boosts': len(self.boost_history),
+            'boost_episodes': [b['episode'] for b in self.boost_history],
+            'diversity_history': self.diversity_history,
+        }
+
+
+# ══════════════════════════════════════════════════════════════
+# Replace: train_curriculum_v2 với version v3 — có DiversityMonitor
+# ══════════════════════════════════════════════════════════════
+
+def train_curriculum_v3(config_path: str = 'config/default.yaml'):
+    """
+    Curriculum Learning v3 — với Adaptive Diversity Monitor.
+    
+    THAY ĐỔI SO VỚI V2:
+    1. Thêm DiversityMonitor để detect collapse mỗi 500 eps
+    2. Khi collapse: boost T và H_coef tạm thời
+    3. Cooldown 800 eps để tránh boost liên tục
+    4. Save diversity history để phân tích sau (cho paper)
+    
+    Tham số quan trọng:
+    - collapse_threshold = 0.65: trigger khi top first-hop > 65%
+      Tại sao 65%? Với 3 actions, uniform = 33%, mode collapse ~80-90%.
+      65% là "đang nghiêng nhưng chưa critical" — đủ early để fix.
+    - boost_factor = 2.5: T tăng 2.5x mạnh nhưng không reset hoàn toàn
+    - cooldown = 800 eps: đủ cho buffer refresh và Q-values stabilize
+    """
+    import json
+    
     cfg = load_config(config_path)
-    _setup_logger('curriculum_v2')
+    _setup_logger('curriculum_v3')
 
     n_episodes = cfg['training']['n_episodes']
     save_every = cfg['training']['save_every']
@@ -345,21 +488,26 @@ def train_curriculum_v2(config_path: str = 'config/default.yaml'):
 
     env   = SDNRoutingEnv(cfg, scenario='normal')
     agent = DQNAgent(env.observation_space.shape[0], env.action_space.n, cfg)
+    
+    # MỚI: Diversity monitor
+    monitor = DiversityMonitor(
+        collapse_threshold = 0.65,
+        boost_factor       = 2.5,
+        cooldown_episodes  = 800,
+        T_max              = 0.5,
+        H_max              = 0.03,
+        check_every        = 500,
+    )
 
     logger.info(f"\n{'='*60}")
-    logger.info(f"  Training v2 — Softmax Exploration + Entropy Bonus")
+    logger.info(f"  Training v3 — Softmax + Adaptive Diversity Monitor")
     logger.info(f"  Config  : {config_path}")
     logger.info(f"  Episodes: {n_episodes}")
-    logger.info(f"  State   : {env.state_size}D | Actions: {env.n_nodes}")
-    logger.info(f"  T_start={agent.temperature:.2f} → T_end={agent.temperature_end:.2f}")
-    logger.info(f"  H_coef ={agent.entropy_coef:.3f} → H_end={agent.entropy_coef_end:.4f}")
+    logger.info(f"  Monitor : check every {monitor.check_every} eps")
+    logger.info(f"  Collapse threshold: {monitor.collapse_threshold*100:.0f}%")
+    logger.info(f"  Boost factor: {monitor.boost_factor}× (T_max={monitor.T_max})")
     logger.info(f"{'='*60}\n")
-    logger.info("  Phase schedule (giống v1 nhưng không có consolidation):")
-    logger.info("  0%-30%  : Foundation (normal only)")
-    logger.info("  30%-50% : Awareness  (+ bottleneck_E)")
-    logger.info("  50%-70% : Adaptation (+ congestion_top)")
-    logger.info("  70%-85% : Resilience (+ link_failure_EC)")
-    logger.info("  85%-100%: Mastery    (all scenarios)\n")
+    
     start_time = datetime.now()
 
     reward_history  = []
@@ -367,8 +515,6 @@ def train_curriculum_v2(config_path: str = 'config/default.yaml'):
     loss_history    = []
     prev_phase      = ""
 
-    # Phase transitions: thay vì reset epsilon, chỉ log transition
-    # Temperature tự nhiên giảm qua decay → không cần reset đột ngột
     PHASE_NOTES = {
         "Phase1:Foundation" : "Train normal — agent học đến đích cơ bản",
         "Phase2:Awareness"  : "+ bottleneck — agent bắt đầu thấy congestion",
@@ -398,7 +544,6 @@ def train_curriculum_v2(config_path: str = 'config/default.yaml'):
 
         while not done:
             valid_mask = env.get_valid_action_mask()
-            # ── CORE CHANGE: Softmax thay epsilon-greedy ──
             action = agent.select_action_softmax(state, valid_mask)
 
             next_state, reward, terminated, truncated, info = env.step(action)
@@ -414,7 +559,6 @@ def train_curriculum_v2(config_path: str = 'config/default.yaml'):
             if info.get('arrived'):
                 arrived = True
 
-        # Decay cả epsilon lẫn temperature
         agent.decay_epsilon()
         agent.decay_temperature()
 
@@ -431,50 +575,112 @@ def train_curriculum_v2(config_path: str = 'config/default.yaml'):
                 f"Ep {episode:5d}/{n_episodes} | {phase:<22} | "
                 f"Reward: {avg_reward:7.2f} | Success: {avg_success:5.1f}% | "
                 f"Loss: {avg_loss:.4f} | T={agent.temperature:.3f} | "
-                f"ε={agent.epsilon:.3f} | H={agent.entropy_coef:.4f} | "
-                f"Buffer: {len(agent.buffer):6d}"
+                f"H={agent.entropy_coef:.4f} | Buffer: {len(agent.buffer):6d}"
             )
 
-        # Diversity + Q-gap check mỗi 1000 episodes
-        if episode % 1000 == 0:
-            path_counts, top_pct, q_gaps, diversity_ok = \
-                _check_diversity_and_q_gap(env, agent, n_samples=50)
+        # MỚI: Adaptive diversity check
+        if monitor.should_check(episode):
+            monitor.check_and_boost(episode, agent, env, logger)
 
-            logger.info(
-                f"  [Diversity ep{episode}] "
-                f"first-hop: {dict(sorted(path_counts.items()))} "
-                f"| top={top_pct:.0f}% | unique={len(path_counts)}"
-            )
-            q_str = " | ".join(f"{k}={v:.2f}" for k, v in sorted(q_gaps.items()))
-            logger.info(f"  [Q@SRC] {q_str}")
-
-            if diversity_ok:
-                logger.info(f"  ✅ Good diversity")
-            else:
-                logger.info(f"  ⚠️  Collapse risk — top={top_pct:.0f}%")
-                # Với softmax: tăng entropy_coef tạm thời thay vì boost epsilon
-                if top_pct > 90 and agent.entropy_coef < 0.02:
-                    old_h = agent.entropy_coef
-                    agent.entropy_coef = min(0.05, agent.entropy_coef * 3)
-                    logger.info(
-                        f"  → Entropy boost: {old_h:.4f} → {agent.entropy_coef:.4f}"
-                    )
-
-    # Lưu models
+    # Save models
     os.makedirs('saved_models', exist_ok=True)
-    agent.save('saved_models/curriculum_v2_final.pth')
+    agent.save('saved_models/curriculum_v3_final.pth')
     for sc in ['normal', 'bottleneck_E', 'congestion_top',
                'link_failure_EC', 'high_load']:
         agent.save(f'saved_models/{sc}_final.pth')
 
-    end_time = datetime.now()
-    logger.info(f"\n✅ Training v2 hoàn thành!")
-    logger.info(f"⏱ Thời gian: {end_time - start_time}")
-    logger.info(f"  T cuối: {agent.temperature:.4f} (mục tiêu: {agent.temperature_end})")
-    logger.info(f"  H_coef: {agent.entropy_coef:.5f}")
+    # MỚI: Save diversity history cho paper analysis
+    os.makedirs('results', exist_ok=True)
+    with open('results/diversity_history_v3.json', 'w') as f:
+        json.dump(monitor.get_summary(), f, indent=2, default=str)
+    logger.info(f"\n[Diversity History] → results/diversity_history_v3.json")
 
-    _plot_training(reward_history, success_history, loss_history, 'curriculum_v2')
+    end_time = datetime.now()
+    logger.info(f"\n✅ Training v3 hoàn thành!")
+    logger.info(f"⏱ Thời gian: {end_time - start_time}")
+    logger.info(f"  T cuối: {agent.temperature:.4f}")
+    logger.info(f"  H_coef: {agent.entropy_coef:.5f}")
+    logger.info(f"  Total boosts triggered: {len(monitor.boost_history)}")
+    
+    if monitor.boost_history:
+        logger.info(f"  Boost episodes: {[b['episode'] for b in monitor.boost_history]}")
+
+    _plot_training(reward_history, success_history, loss_history, 'curriculum_v3')
+    _plot_diversity_evolution(monitor.diversity_history, monitor.boost_history)
+    
     return agent
+
+
+def _plot_diversity_evolution(diversity_history, boost_history):
+    """
+    Plot first-hop distribution over training — MỚI cho paper.
+    
+    Đây là figure quan trọng để show:
+    1. Khi nào collapse xảy ra
+    2. Boost mechanism kicked in đúng lúc
+    3. Recovery sau boost
+    """
+    if not diversity_history:
+        return
+    
+    os.makedirs('results', exist_ok=True)
+    
+    episodes = [d['episode'] for d in diversity_history]
+    top_pcts = [d['top_pct'] for d in diversity_history]
+    
+    # Extract first-hop counts
+    e1_pcts, e2_pcts, e3_pcts = [], [], []
+    for d in diversity_history:
+        hops = d['first_hops']
+        total = sum(hops.values()) or 1
+        e1_pcts.append(100 * hops.get('E1', 0) / total)
+        e2_pcts.append(100 * hops.get('E2', 0) / total)
+        e3_pcts.append(100 * hops.get('E3', 0) / total)
+    
+    fig, axes = plt.subplots(2, 1, figsize=(12, 7), sharex=True)
+    fig.suptitle('Policy Diversity Evolution During Training', 
+                 fontsize=13, fontweight='bold')
+    
+    # Top plot: first-hop distribution
+    ax = axes[0]
+    ax.plot(episodes, e1_pcts, label='E1', color='#2563eb', linewidth=2, marker='o', markersize=4)
+    ax.plot(episodes, e2_pcts, label='E2', color='#dc2626', linewidth=2, marker='s', markersize=4)
+    ax.plot(episodes, e3_pcts, label='E3', color='#16a34a', linewidth=2, marker='^', markersize=4)
+    ax.axhline(33.3, color='gray', linestyle='--', alpha=0.5, label='Uniform (33%)')
+    
+    # Mark boost events
+    for boost in boost_history:
+        ax.axvline(boost['episode'], color='orange', linestyle=':', alpha=0.7)
+        ax.annotate('Boost', xy=(boost['episode'], 95), 
+                   ha='center', fontsize=8, color='orange', fontweight='bold')
+    
+    ax.set_ylabel('First-hop selection (%)', fontsize=11)
+    ax.set_ylim([0, 105])
+    ax.legend(loc='upper right', ncol=2)
+    ax.grid(True, alpha=0.3)
+    ax.set_title('Distribution of first-hop choices')
+    
+    # Bottom plot: top percentage (collapse indicator)
+    ax = axes[1]
+    ax.plot(episodes, top_pcts, color='#7c3aed', linewidth=2, marker='D', markersize=5)
+    ax.axhline(65, color='red', linestyle='--', alpha=0.7, label='Collapse threshold (65%)')
+    ax.fill_between(episodes, 65, 100, alpha=0.1, color='red')
+    
+    for boost in boost_history:
+        ax.axvline(boost['episode'], color='orange', linestyle=':', alpha=0.7)
+    
+    ax.set_xlabel('Episode', fontsize=11)
+    ax.set_ylabel('Top first-hop (%)', fontsize=11)
+    ax.set_ylim([20, 105])
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+    ax.set_title('Collapse indicator')
+    
+    plt.tight_layout()
+    save_path = 'results/diversity_evolution_v3.png'
+    plt.savefig(save_path, dpi=150, bbox_inches='tight')
+    plt.close()
+    logger.info(f"[Diversity Plot] → {save_path}")
 
 
 def train_single_v2(scenario='normal', config_path='config/default.yaml'):
@@ -524,4 +730,4 @@ if __name__ == '__main__':
     if args.strategy == 'single':
         train_single_v2(scenario=args.scenario, config_path=args.config)
     elif args.strategy == 'curriculum':
-        train_curriculum_v2(config_path=args.config)
+        train_curriculum_v3(config_path=args.config)

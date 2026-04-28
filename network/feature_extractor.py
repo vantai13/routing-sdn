@@ -69,11 +69,13 @@ class FeatureExtractor:
     """
     
     def __init__(self, config: dict, topology, mode: str = 'sim',
-                 ryu_url: str = 'http://localhost:8080'):
+                 ryu_url: str = 'http://localhost:8080',
+                 use_ema: bool = True):
         self.config   = config
         self.topology = topology
         self.mode     = mode
         self.ryu_url  = ryu_url
+        self.use_ema  = use_ema  # FIX: Control EMA smoothing (disable in eval)
         
         norm = config['normalization']
         self.MAX_DELAY  = norm['max_delay_ms']
@@ -282,7 +284,10 @@ class FeatureExtractor:
                         and 'utilization' in old
                         and old.get('fresh', False)
                     )
-                    if has_history:
+                    # FIX: Only apply EMA smoothing in training mode.
+                    # In eval (use_ema=False), use raw OFP stats immediately
+                    # to avoid signal degradation over time.
+                    if self.use_ema and has_history:
                         new_val['utilization'] = (
                             EMA_ALPHA * new_val['utilization']
                             + (1 - EMA_ALPHA) * old['utilization']

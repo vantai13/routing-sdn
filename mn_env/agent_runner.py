@@ -58,7 +58,11 @@ class AgentRunner:
         self.agent   = None
 
         topo = Topology(cfg)
-        self.fe = FeatureExtractor(cfg, topo, mode='mininet', ryu_url=ryu_url)
+        # FIX: Disable EMA smoothing in eval mode (use_ema=False)
+        # EMA causes signal degradation over episodes, leading to policy collapse.
+        # Raw OFP stats give ground truth for decision making.
+        self.fe = FeatureExtractor(cfg, topo, mode='mininet', ryu_url=ryu_url,
+                                   use_ema=False)
 
         self._env = SDNRoutingEnv(cfg, scenario='normal')
         self.fe.set_simulator(self._env.simulator)

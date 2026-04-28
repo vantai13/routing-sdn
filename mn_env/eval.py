@@ -429,6 +429,20 @@ def _run_scenario(session, scenario: str, label: str,
 
     for ep in range(1, n_episodes + 1):
         np.random.seed(100 + ep)
+
+        # FIX Solution B: Periodic congestion refresh every 10 episodes
+        # This counters signal degradation by restarting congestion streams
+        # when OFP utilization starts to drift, keeping E1→C1 util > 0.85
+        if ep > 1 and (ep - 1) % 10 == 0:
+            log.info(f'  [Refresh] Re-injecting congestion at ep{ep}...')
+            cg_mgr.stop_all()
+            time.sleep(2.0)
+            cg_mgr.start_scenario(scenario_cfg,
+                                  duration=estimated_total_sec - ep * 40,
+                                  log=log)
+            time.sleep(5.0)  # Let OFP stats settle
+            runner.refresh_ofp()
+
         time.sleep(2.0)
 
         runner.refresh_ofp()
