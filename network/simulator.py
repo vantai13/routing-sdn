@@ -1,19 +1,3 @@
-# network/simulator.py
-"""
-NetworkSimulator - FIXED cho low bandwidth (4-8 Mbps).
-
-BUG QUAN TRONG:
-  Formula cu: queuing = 1000 / (service_slack * 8)
-  Voi BW=6Mbps: MỌI utilization (30%-95%) deu bi cap ve 15ms
-  -> Agent KHONG PHAN BIET DUOC giua normal va congested!
-
-FIX: 
-  Formula moi: queuing = base_delay * rho / (1 - rho)
-  Day la M/M/1 chuan, KHONG PHU THUOC vao bandwidth tuyet doi.
-  Range: 4.3ms (rho=0.3) -> 20ms (rho=0.85) -> 27ms (rho=0.90)
-  -> Agent hoc duoc ro rang!
-"""
-
 import numpy as np
 from collections import deque
 from network.scenario_config import SCENARIO_BUILDERS, RANDOM_WEIGHTS

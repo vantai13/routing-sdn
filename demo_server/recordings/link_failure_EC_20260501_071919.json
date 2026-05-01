@@ -1,0 +1,516 @@
+{
+  "session_name": "link_failure_EC",
+  "recorded_at": "2026-05-01T07:19:19.546913",
+  "duration": 7.352,
+  "n_events": 20,
+  "events": [
+    {
+      "event": "scenario_started",
+      "data": {
+        "scenario": "link_failure_EC",
+        "description": "Scenario: link_failure_EC",
+        "network_state": {
+          "SRC->E1": {
+            "delay": 2.77,
+            "utilization": 0.278,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "SRC->E2": {
+            "delay": 6.73,
+            "utilization": 0.629,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "SRC->E3": {
+            "delay": 4.39,
+            "utilization": 0.317,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E1->C1": {
+            "delay": 4.06,
+            "utilization": 0.262,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E1->C2": {
+            "delay": 5.8,
+            "utilization": 0.311,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E2->C1": {
+            "delay": 5.25,
+            "utilization": 0.239,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E2->C2": {
+            "delay": 27.0,
+            "utilization": 1.509,
+            "loss": 1.0,
+            "is_failed": false
+          },
+          "E2->C3": {
+            "delay": 5.12,
+            "utilization": 0.219,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E3->C3": {
+            "delay": 3.9,
+            "utilization": 0.23,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "E3->C4": {
+            "delay": 5.43,
+            "utilization": 0.264,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C1->C2": {
+            "delay": 1.35,
+            "utilization": 0.257,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C2->C3": {
+            "delay": 1.25,
+            "utilization": 0.2,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C3->C4": {
+            "delay": 1.46,
+            "utilization": 0.313,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C1->C3": {
+            "delay": 2.54,
+            "utilization": 0.212,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C2->C4": {
+            "delay": 3.14,
+            "utilization": 0.362,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C1->A1": {
+            "delay": 2.58,
+            "utilization": 0.224,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C2->A1": {
+            "delay": 3.78,
+            "utilization": 0.206,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C2->A2": {
+            "delay": 2.76,
+            "utilization": 0.276,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C3->A2": {
+            "delay": 2.74,
+            "utilization": 0.269,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C3->A3": {
+            "delay": 5.99,
+            "utilization": 0.499,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "C4->A3": {
+            "delay": 2.09,
+            "utilization": 0.043,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "A1->DST": {
+            "delay": 2.19,
+            "utilization": 0.315,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "A2->DST": {
+            "delay": 1.98,
+            "utilization": 0.243,
+            "loss": 0.0,
+            "is_failed": false
+          },
+          "A3->DST": {
+            "delay": 2.15,
+            "utilization": 0.303,
+            "loss": 0.0,
+            "is_failed": false
+          }
+        }
+      },
+      "timestamp": 0.008
+    },
+    {
+      "event": "method_started",
+      "data": {
+        "method": "DQN",
+        "start_node": "SRC"
+      },
+      "timestamp": 0.008
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "DQN",
+        "step": 1,
+        "from_node": "SRC",
+        "to_node": "E1",
+        "link_delay": 2.77,
+        "link_loss": 0.0,
+        "cumulative_delay": 2.77,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 0.015
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "DQN",
+        "step": 2,
+        "from_node": "E1",
+        "to_node": "C1",
+        "link_delay": 4.06,
+        "link_loss": 0.0,
+        "cumulative_delay": 6.84,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 0.633
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "DQN",
+        "step": 3,
+        "from_node": "C1",
+        "to_node": "A1",
+        "link_delay": 2.58,
+        "link_loss": 0.0,
+        "cumulative_delay": 9.41,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 1.271
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "DQN",
+        "step": 4,
+        "from_node": "A1",
+        "to_node": "DST",
+        "link_delay": 2.19,
+        "link_loss": 0.0,
+        "cumulative_delay": 11.6,
+        "arrived": true,
+        "method_state": null
+      },
+      "timestamp": 1.882
+    },
+    {
+      "event": "method_completed",
+      "data": {
+        "method": "DQN",
+        "path": [
+          "SRC",
+          "E1",
+          "C1",
+          "A1",
+          "DST"
+        ],
+        "path_str": "SRC → E1 → C1 → A1 → DST",
+        "n_hops": 4,
+        "total_delay": 11.602,
+        "throughput": 4.429,
+        "total_loss": 0.0,
+        "arrived": true,
+        "wall_time_seconds": 2.492
+      },
+      "timestamp": 2.501
+    },
+    {
+      "event": "method_started",
+      "data": {
+        "method": "OSPF_Static",
+        "start_node": "SRC"
+      },
+      "timestamp": 2.501
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Static",
+        "step": 1,
+        "from_node": "SRC",
+        "to_node": "E1",
+        "link_delay": 2.77,
+        "link_loss": 0.0,
+        "cumulative_delay": 2.77,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 2.502
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Static",
+        "step": 2,
+        "from_node": "E1",
+        "to_node": "C1",
+        "link_delay": 4.06,
+        "link_loss": 0.0,
+        "cumulative_delay": 6.84,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 3.104
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Static",
+        "step": 3,
+        "from_node": "C1",
+        "to_node": "A1",
+        "link_delay": 2.58,
+        "link_loss": 0.0,
+        "cumulative_delay": 9.41,
+        "arrived": false,
+        "method_state": null
+      },
+      "timestamp": 3.707
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Static",
+        "step": 4,
+        "from_node": "A1",
+        "to_node": "DST",
+        "link_delay": 2.19,
+        "link_loss": 0.0,
+        "cumulative_delay": 11.6,
+        "arrived": true,
+        "method_state": null
+      },
+      "timestamp": 4.312
+    },
+    {
+      "event": "method_completed",
+      "data": {
+        "method": "OSPF_Static",
+        "path": [
+          "SRC",
+          "E1",
+          "C1",
+          "A1",
+          "DST"
+        ],
+        "path_str": "SRC → E1 → C1 → A1 → DST",
+        "n_hops": 4,
+        "total_delay": 11.602,
+        "throughput": 4.429,
+        "total_loss": 0.0,
+        "arrived": true,
+        "wall_time_seconds": 2.416
+      },
+      "timestamp": 4.917
+    },
+    {
+      "event": "method_started",
+      "data": {
+        "method": "OSPF_Reactive",
+        "start_node": "SRC"
+      },
+      "timestamp": 4.917
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Reactive",
+        "step": 1,
+        "from_node": "SRC",
+        "to_node": "E1",
+        "link_delay": 2.77,
+        "link_loss": 0.0,
+        "cumulative_delay": 2.77,
+        "arrived": false,
+        "method_state": {
+          "has_reconverged": false,
+          "consecutive_high_delay": 0,
+          "detection_episode": null,
+          "state": "NORMAL"
+        }
+      },
+      "timestamp": 4.919
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Reactive",
+        "step": 2,
+        "from_node": "E1",
+        "to_node": "C1",
+        "link_delay": 4.06,
+        "link_loss": 0.0,
+        "cumulative_delay": 6.84,
+        "arrived": false,
+        "method_state": {
+          "has_reconverged": false,
+          "consecutive_high_delay": 0,
+          "detection_episode": null,
+          "state": "NORMAL"
+        }
+      },
+      "timestamp": 5.524
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Reactive",
+        "step": 3,
+        "from_node": "C1",
+        "to_node": "A1",
+        "link_delay": 2.58,
+        "link_loss": 0.0,
+        "cumulative_delay": 9.41,
+        "arrived": false,
+        "method_state": {
+          "has_reconverged": false,
+          "consecutive_high_delay": 0,
+          "detection_episode": null,
+          "state": "NORMAL"
+        }
+      },
+      "timestamp": 6.148
+    },
+    {
+      "event": "method_hop",
+      "data": {
+        "method": "OSPF_Reactive",
+        "step": 4,
+        "from_node": "A1",
+        "to_node": "DST",
+        "link_delay": 2.19,
+        "link_loss": 0.0,
+        "cumulative_delay": 11.6,
+        "arrived": true,
+        "method_state": {
+          "has_reconverged": false,
+          "consecutive_high_delay": 0,
+          "detection_episode": null,
+          "state": "NORMAL"
+        }
+      },
+      "timestamp": 6.749
+    },
+    {
+      "event": "method_completed",
+      "data": {
+        "method": "OSPF_Reactive",
+        "path": [
+          "SRC",
+          "E1",
+          "C1",
+          "A1",
+          "DST"
+        ],
+        "path_str": "SRC → E1 → C1 → A1 → DST",
+        "n_hops": 4,
+        "total_delay": 11.602,
+        "throughput": 4.429,
+        "total_loss": 0.0,
+        "arrived": true,
+        "wall_time_seconds": 2.434
+      },
+      "timestamp": 7.352
+    },
+    {
+      "event": "scenario_completed",
+      "data": {
+        "dqn": {
+          "method": "DQN",
+          "path": [
+            "SRC",
+            "E1",
+            "C1",
+            "A1",
+            "DST"
+          ],
+          "path_str": "SRC → E1 → C1 → A1 → DST",
+          "n_hops": 4,
+          "total_delay": 11.602,
+          "throughput": 4.429,
+          "total_loss": 0.0,
+          "arrived": true,
+          "wall_time_seconds": 2.492
+        },
+        "ospf_static": {
+          "method": "OSPF_Static",
+          "path": [
+            "SRC",
+            "E1",
+            "C1",
+            "A1",
+            "DST"
+          ],
+          "path_str": "SRC → E1 → C1 → A1 → DST",
+          "n_hops": 4,
+          "total_delay": 11.602,
+          "throughput": 4.429,
+          "total_loss": 0.0,
+          "arrived": true,
+          "wall_time_seconds": 2.416
+        },
+        "ospf_reactive": {
+          "method": "OSPF_Reactive",
+          "path": [
+            "SRC",
+            "E1",
+            "C1",
+            "A1",
+            "DST"
+          ],
+          "path_str": "SRC → E1 → C1 → A1 → DST",
+          "n_hops": 4,
+          "total_delay": 11.602,
+          "throughput": 4.429,
+          "total_loss": 0.0,
+          "arrived": true,
+          "wall_time_seconds": 2.434
+        },
+        "scenario": "link_failure_EC",
+        "comparison": {
+          "dqn_path": "SRC → E1 → C1 → A1 → DST",
+          "ospf_static_path": "SRC → E1 → C1 → A1 → DST",
+          "ospf_reactive_path": "SRC → E1 → C1 → A1 → DST",
+          "all_arrived": true,
+          "dqn_vs_static_pct": 0.0,
+          "dqn_vs_reactive_pct": 0.0,
+          "winner": "DQN"
+        }
+      },
+      "timestamp": 7.352
+    }
+  ]
+}

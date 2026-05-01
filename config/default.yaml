@@ -1,15 +1,3 @@
-# config/default.yaml
-# ═══════════════════════════════════════════════════════════════
-# V3 — Optimized for Mininet deployment (Approach C: iperf + netem)
-# ═══════════════════════════════════════════════════════════════
-#
-# THAY ĐỔI SO VỚI V2:
-#   1. Agent hyperparams tối ưu theo paper benchmarks
-#   2. Normalization phù hợp hơn (delay_budget giảm)
-#   3. Bỏ jitter-related params khỏi normalization
-#   4. Training episodes tăng nhẹ cho stability
-#
-
 topology:
   nodes: ["SRC", "E1", "E2", "E3", "C1", "C2", "C3", "C4", "A1", "A2", "A3", "DST"]
   edges:

@@ -24,15 +24,26 @@
     </button>
 
     <button
-      class="switch-btn"
+      class="switch-btn theater-btn"
+      :class="{ active: currentView === 'demo' }"
+      @click="$emit('change-view', 'demo')"
+    >
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      <span>Demo Theater</span>
+    </button>
+
+    <button
+      class="switch-btn control-btn"
       :class="{ active: currentView === 'control' }"
       @click="$emit('change-view', 'control')"
     >
       <span>Control Panel</span>
     </button>
 
-    <button 
-      class="switch-btn" 
+    <button
+      class="switch-btn analytics-btn"
       :class="{ active: currentView === 'analytics' }"
       @click="$emit('change-view', 'analytics')"
     >
@@ -95,6 +106,40 @@ defineEmits(['change-view'])
   border-color: #00F7F7;
   color: #0f172a;
   box-shadow: 0 4px 12px rgba(0, 247, 247, 0.4);
+}
+
+.switch-btn.dqn-btn.active {
+  background-color: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
+.switch-btn.theater-btn:hover:not(.active) {
+  background-color: rgba(167, 139, 250, 0.1);
+  border-color: #a78bfa;
+  color: #a78bfa;
+}
+
+.switch-btn.theater-btn.active {
+  background-color: #a78bfa;
+  border-color: #a78bfa;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(167, 139, 250, 0.4);
+}
+
+.switch-btn.control-btn.active {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.switch-btn.analytics-btn.active {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #0f172a;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
 }
 
 .icon {
